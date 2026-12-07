@@ -12,8 +12,8 @@ interface SnowCanvasProps {
   gustTrigger: number;
 }
 
-type FlakeKind = 'dust' | 'fluff' | 'dendriteA' | 'dendriteB' | 'bokeh';
-type FlakePalette = 'frost' | 'bright' | 'gold' | 'crimson';
+type FlakeTier = 'far' | 'mid' | 'near';
+type FlakePalette = 'bright' | 'frost' | 'gold' | 'crimson';
 
 interface Flake {
   x: number;
@@ -21,7 +21,7 @@ interface Flake {
   prevY: number;
   size: number;
   depth: number;
-  kind: FlakeKind;
+  tier: FlakeTier;
   palette: FlakePalette;
   speedY: number;
   flutterAmp: number;
@@ -30,10 +30,6 @@ interface Flake {
   phase1: number;
   phase2: number;
   opacity: number;
-  rotation: number;
-  spin: number;
-  tumblePhase: number;
-  tumbleSpeed: number;
   vxBoost: number;
   vyBoost: number;
 }
@@ -56,51 +52,49 @@ interface VisibleLedge {
 const BUCKET_COUNT = 26;
 
 const BASE_COUNTS: Record<SnowDensity, number> = {
-  still: 36,
-  gentle: 100,
-  flurry: 190,
+  still: 42,
+  gentle: 115,
+  flurry: 215,
 };
 
 function getTargetFlakeCount(density: SnowDensity, viewportWidth: number): number {
   const cores = typeof navigator !== 'undefined' ? navigator.hardwareConcurrency || 8 : 8;
-  const scale = viewportWidth < 640 || cores <= 4 ? 0.7 : 1;
-  return Math.max(24, Math.round(BASE_COUNTS[density] * scale));
+  const scale = viewportWidth < 640 || cores <= 4 ? 0.72 : 1;
+  return Math.max(28, Math.round(BASE_COUNTS[density] * scale));
 }
 
 function createFlake(width: number, height: number, randomY: boolean): Flake {
-  const layerRoll = Math.random();
+  const roll = Math.random();
   let depth: number;
-  let kind: FlakeKind;
+  let tier: FlakeTier;
   let size: number;
   let opacity: number;
 
-  if (layerRoll < 0.34) {
-    depth = 0.22 + Math.random() * 0.22;
-    kind = 'dust';
-    size = 3 + Math.random() * 3.2;
-    opacity = 0.34 + Math.random() * 0.28;
-  } else if (layerRoll < 0.66) {
-    depth = 0.45 + Math.random() * 0.28;
-    kind = 'fluff';
-    size = 6.5 + Math.random() * 5.5;
-    opacity = 0.56 + Math.random() * 0.32;
-  } else if (layerRoll < 0.92) {
-    depth = 0.72 + Math.random() * 0.24;
-    kind = Math.random() < 0.5 ? 'dendriteA' : 'dendriteB';
-    size = 12 + Math.random() * 10;
-    opacity = 0.68 + Math.random() * 0.28;
+  if (roll < 0.45) {
+    // Tiny distant white snow dots
+    depth = 0.25 + Math.random() * 0.25;
+    tier = 'far';
+    size = 3 + Math.random() * 2.2;
+    opacity = 0.38 + Math.random() * 0.28;
+  } else if (roll < 0.85) {
+    // Crisp mid-field little white dots
+    depth = 0.5 + Math.random() * 0.28;
+    tier = 'mid';
+    size = 4.6 + Math.random() * 2.8;
+    opacity = 0.62 + Math.random() * 0.3;
   } else {
-    depth = 0.96 + Math.random() * 0.24;
-    kind = 'bokeh';
-    size = 20 + Math.random() * 16;
-    opacity = 0.2 + Math.random() * 0.16;
+    // Slightly larger soft near snow dots
+    depth = 0.8 + Math.random() * 0.25;
+    tier = 'near';
+    size = 6.8 + Math.random() * 3.4;
+    opacity = 0.52 + Math.random() * 0.34;
   }
 
   const palRoll = Math.random();
   const palette: FlakePalette =
-    palRoll < 0.52 ? 'frost' : palRoll < 0.8 ? 'bright' : palRoll < 0.92 ? 'gold' : 'crimson';
+    palRoll < 0.74 ? 'bright' : palRoll < 0.9 ? 'frost' : palRoll < 0.96 ? 'gold' : 'crimson';
 
-  const y = randomY ? Math.random() * height : -size - Math.random() * 48;
+  const y = randomY ? Math.random() * height : -size - Math.random() * 44;
 
   return {
     x: Math.random() * width,
@@ -108,19 +102,15 @@ function createFlake(width: number, height: number, randomY: boolean): Flake {
     prevY: y,
     size,
     depth,
-    kind,
+    tier,
     palette,
     speedY: (16 + Math.random() * 24) * (0.45 + depth * 0.95),
-    flutterAmp: (12 + Math.random() * 24) * (0.5 + depth * 0.65),
+    flutterAmp: (10 + Math.random() * 20) * (0.5 + depth * 0.65),
     flutterFreq1: 0.45 + Math.random() * 0.55,
     flutterFreq2: 1.05 + Math.random() * 0.85,
     phase1: Math.random() * Math.PI * 2,
     phase2: Math.random() * Math.PI * 2,
     opacity,
-    rotation: Math.random() * Math.PI * 2,
-    spin: (Math.random() - 0.5) * 0.85,
-    tumblePhase: Math.random() * Math.PI * 2,
-    tumbleSpeed: 0.6 + Math.random() * 1.1,
     vxBoost: 0,
     vyBoost: 0,
   };
@@ -145,13 +135,14 @@ function createLedgeState(el: Element): LedgeState {
   return { buckets, maxHeight, lipPhase: seed };
 }
 
-function buildFlakeSprite(
-  kind: FlakeKind,
-  primaryColor: string,
+/* Pre-render clean minimal circular snow dot sprites (no cobweb/star branches) */
+function buildDotSprite(
+  tier: FlakeTier,
+  dotColor: string,
   outlineColor: string,
-  coreColor: string
+  glintColor: string
 ): HTMLCanvasElement {
-  const dim = 56;
+  const dim = 24;
   const half = dim / 2;
   const off = document.createElement('canvas');
   off.width = dim;
@@ -161,118 +152,49 @@ function buildFlakeSprite(
 
   c.translate(half, half);
 
-  if (kind === 'dust') {
-    c.fillStyle = primaryColor;
-    c.beginPath();
-    c.arc(0, 0, 11, 0, Math.PI * 2);
-    c.fill();
-    c.fillStyle = coreColor;
-    c.beginPath();
-    c.arc(0, 0, 5, 0, Math.PI * 2);
-    c.fill();
-    return off;
-  }
-
-  if (kind === 'fluff') {
-    c.globalAlpha = 0.3;
+  if (tier === 'near') {
+    // Soft subtle halo around near little snow dot
+    c.globalAlpha = 0.24;
     c.fillStyle = outlineColor;
     c.beginPath();
-    c.arc(0, 0, 20, 0, Math.PI * 2);
+    c.arc(0, 0, 9.5, 0, Math.PI * 2);
     c.fill();
 
-    c.globalAlpha = 0.92;
-    c.fillStyle = primaryColor;
+    c.globalAlpha = 0.96;
+    c.fillStyle = dotColor;
     c.beginPath();
-    c.arc(0, 0, 13.5, 0, Math.PI * 2);
+    c.arc(0, 0, 6.2, 0, Math.PI * 2);
     c.fill();
 
     c.globalAlpha = 1;
-    c.fillStyle = coreColor;
+    c.fillStyle = glintColor;
     c.beginPath();
-    c.arc(-2, -2, 6, 0, Math.PI * 2);
+    c.arc(-1.2, -1.2, 2.6, 0, Math.PI * 2);
     c.fill();
     return off;
   }
 
-  if (kind === 'bokeh') {
-    c.fillStyle = primaryColor;
-    c.globalAlpha = 0.24;
+  if (tier === 'mid') {
+    c.globalAlpha = 0.28;
+    c.fillStyle = outlineColor;
     c.beginPath();
-    c.arc(0, 0, 25, 0, Math.PI * 2);
+    c.arc(0, 0, 7.6, 0, Math.PI * 2);
     c.fill();
 
-    c.globalAlpha = 0.36;
+    c.globalAlpha = 0.98;
+    c.fillStyle = dotColor;
     c.beginPath();
-    c.arc(0, 0, 18, 0, Math.PI * 2);
-    c.fill();
-
-    c.globalAlpha = 0.55;
-    c.fillStyle = coreColor;
-    c.beginPath();
-    c.arc(0, 0, 10, 0, Math.PI * 2);
+    c.arc(0, 0, 5.8, 0, Math.PI * 2);
     c.fill();
     return off;
   }
 
-  const armLen = 22;
-  c.strokeStyle = primaryColor;
-  c.lineCap = 'round';
-  c.lineJoin = 'round';
-
-  c.save();
-  c.shadowColor = outlineColor;
-  c.shadowBlur = 3;
-
-  for (let i = 0; i < 6; i += 1) {
-    c.save();
-    c.rotate((i * Math.PI) / 3);
-
-    c.lineWidth = kind === 'dendriteA' ? 2.2 : 1.9;
-    c.beginPath();
-    c.moveTo(0, 0);
-    c.lineTo(0, -armLen);
-    c.stroke();
-
-    c.lineWidth = 1.6;
-    const b1 = kind === 'dendriteA' ? 10 : 8;
-    const b2 = kind === 'dendriteA' ? 16 : 14;
-    const len1 = kind === 'dendriteA' ? 6.8 : 7.6;
-    const len2 = kind === 'dendriteA' ? 4.8 : 5.4;
-
-    c.beginPath();
-    c.moveTo(0, -b1);
-    c.lineTo(-len1, -b1 - len1 * 0.72);
-    c.moveTo(0, -b1);
-    c.lineTo(len1, -b1 - len1 * 0.72);
-
-    c.moveTo(0, -b2);
-    c.lineTo(-len2, -b2 - len2 * 0.72);
-    c.moveTo(0, -b2);
-    c.lineTo(len2, -b2 - len2 * 0.72);
-    c.stroke();
-
-    if (kind === 'dendriteB') {
-      c.fillStyle = coreColor;
-      c.beginPath();
-      c.arc(0, -armLen, 2, 0, Math.PI * 2);
-      c.fill();
-    }
-    c.restore();
-  }
-
-  c.fillStyle = coreColor;
+  // Far tiny pinpoint snow dot
+  c.globalAlpha = 0.95;
+  c.fillStyle = dotColor;
   c.beginPath();
-  for (let i = 0; i < 6; i += 1) {
-    const a = (i * Math.PI) / 3;
-    const hx = Math.cos(a) * 4;
-    const hy = Math.sin(a) * 4;
-    if (i === 0) c.moveTo(hx, hy);
-    else c.lineTo(hx, hy);
-  }
-  c.closePath();
+  c.arc(0, 0, 5.2, 0, Math.PI * 2);
   c.fill();
-  c.restore();
-
   return off;
 }
 
@@ -311,8 +233,8 @@ export const SnowCanvas = memo(function SnowCanvas({
     const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
     let reducedMotion = mediaQuery.matches;
 
-    const kinds: FlakeKind[] = ['dust', 'fluff', 'dendriteA', 'dendriteB', 'bokeh'];
-    const palettes: FlakePalette[] = ['frost', 'bright', 'gold', 'crimson'];
+    const tiers: FlakeTier[] = ['far', 'mid', 'near'];
+    const palettes: FlakePalette[] = ['bright', 'frost', 'gold', 'crimson'];
     let colors = {
       frost: '',
       crimson: '',
@@ -323,9 +245,8 @@ export const SnowCanvas = memo(function SnowCanvas({
       settledShadow: '',
       settledGlint: '',
     };
-    let sprites = {} as Record<FlakeKind, Record<FlakePalette, HTMLCanvasElement>>;
+    let sprites = {} as Record<FlakeTier, Record<FlakePalette, HTMLCanvasElement>>;
 
-    // Offscreen settled snow layer — redrawn ONLY when a flake lands, on scroll/resize, or theme change
     const settledBuffer = document.createElement('canvas');
     const settledCtx = settledBuffer.getContext('2d');
     let settledDirty = true;
@@ -342,11 +263,11 @@ export const SnowCanvas = memo(function SnowCanvas({
         settledShadow: styles.getPropertyValue('--color-snow-settled-shadow').trim(),
         settledGlint: styles.getPropertyValue('--color-snow-settled-glint').trim(),
       };
-      sprites = {} as Record<FlakeKind, Record<FlakePalette, HTMLCanvasElement>>;
-      for (const k of kinds) {
-        sprites[k] = {} as Record<FlakePalette, HTMLCanvasElement>;
+      sprites = {} as Record<FlakeTier, Record<FlakePalette, HTMLCanvasElement>>;
+      for (const t of tiers) {
+        sprites[t] = {} as Record<FlakePalette, HTMLCanvasElement>;
         for (const p of palettes) {
-          sprites[k][p] = buildFlakeSprite(k, colors[p], colors.settledOutline, colors.settledGlint);
+          sprites[t][p] = buildDotSprite(t, colors[p], colors.settledOutline, colors.settledGlint);
         }
       }
       settledDirty = true;
@@ -446,7 +367,7 @@ export const SnowCanvas = memo(function SnowCanvas({
     const depositSnow = (ledge: VisibleLedge, impactX: number, flakeSize: number) => {
       const norm = (impactX - ledge.left) / ledge.width;
       const idx = Math.max(1, Math.min(BUCKET_COUNT - 2, Math.round(norm * (BUCKET_COUNT - 1))));
-      const amount = 0.55 + Math.min(flakeSize, 16) * 0.08;
+      const amount = 0.55 + Math.min(flakeSize, 10) * 0.1;
       const { buckets, maxHeight } = ledge.state;
 
       for (let offset = -2; offset <= 2; offset += 1) {
@@ -622,13 +543,11 @@ export const SnowCanvas = memo(function SnowCanvas({
               f.vyBoost) *
             dt;
 
-          f.rotation += (f.spin + gustForce * 0.004) * dt;
-          f.tumblePhase += f.tumbleSpeed * dt;
           f.vxBoost *= 0.93;
           f.vyBoost *= 0.92;
 
           let landed = false;
-          if (f.kind !== 'bokeh' && f.vyBoost >= -6 && f.y > 64) {
+          if (f.vyBoost >= -6 && f.y > 64) {
             for (let l = 0; l < ledgeCount; l += 1) {
               const ledge = cachedLedges[l];
               if (
@@ -637,7 +556,7 @@ export const SnowCanvas = memo(function SnowCanvas({
                 f.x >= ledge.left &&
                 f.x <= ledge.right
               ) {
-                if (Math.random() < 0.58) {
+                if (Math.random() < 0.56) {
                   depositSnow(ledge, f.x, f.size);
                   flakes[i] = createFlake(width, height, false);
                   landed = true;
@@ -658,26 +577,13 @@ export const SnowCanvas = memo(function SnowCanvas({
 
         const pal: FlakePalette =
           curWarmth === 'frost' && (f.palette === 'crimson' || f.palette === 'gold')
-            ? 'frost'
+            ? 'bright'
             : f.palette;
 
-        const sprite = sprites[f.kind][pal];
+        const sprite = sprites[f.tier][pal];
         const half = f.size * 0.5;
-
-        if (f.kind === 'dendriteA' || f.kind === 'dendriteB') {
-          const shimmer = animate ? 0.8 + 0.2 * Math.sin(elapsed * 2.4 + f.phase2) : 1;
-          ctx.save();
-          ctx.globalAlpha = f.opacity * shimmer;
-          ctx.translate(f.x, f.y);
-          ctx.rotate(f.rotation);
-          const tiltScale = 0.68 + 0.32 * Math.abs(Math.cos(f.tumblePhase));
-          ctx.scale(1, tiltScale);
-          ctx.drawImage(sprite, -half, -half, f.size, f.size);
-          ctx.restore();
-        } else {
-          ctx.globalAlpha = f.opacity;
-          ctx.drawImage(sprite, f.x - half, f.y - half, f.size, f.size);
-        }
+        ctx.globalAlpha = f.opacity;
+        ctx.drawImage(sprite, f.x - half, f.y - half, f.size, f.size);
       }
       ctx.globalAlpha = 1;
     };
