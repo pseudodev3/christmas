@@ -163,6 +163,10 @@
 }
 
 @media (max-width: 600px) {
+  .advent-header {
+    gap: var(--space-4);
+  }
+
   .advent-grid {
     margin-top: var(--space-8);
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -170,7 +174,7 @@
   }
 
   .advent-door {
-    min-height: 88px;
+    min-height: 84px;
     padding: var(--space-3);
   }
 }

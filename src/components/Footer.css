@@ -53,3 +53,20 @@
 .footer-link:hover {
   color: var(--color-brand-accent);
 }
+
+@media (max-width: 600px) {
+  .site-footer {
+    padding-top: var(--space-8);
+    padding-bottom: calc(var(--space-12) + env(safe-area-inset-bottom, 0px));
+  }
+
+  .footer-inner {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-4);
+  }
+
+  .footer-nav {
+    gap: var(--space-4);
+  }
+}

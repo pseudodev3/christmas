@@ -122,7 +122,7 @@ export function KeepsakeComposer({
       aria-labelledby="keepsake-heading"
     >
       <div className="container">
-        <div className="keepsake-grid">
+        <div className={`keepsake-grid ${isSealed ? 'keepsake-grid-sealed' : ''}`}>
           <div className="keepsake-form-col">
             <h2 id="keepsake-heading" className="keepsake-title">
               Seal a Christmas card

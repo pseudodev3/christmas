@@ -107,3 +107,19 @@
 .snow-globe-cta {
   margin-top: var(--space-4);
 }
+
+@media (max-width: 560px) {
+  .snow-globe-canvas {
+    width: min(296px, 78vw);
+    height: min(296px, 78vw);
+  }
+
+  .snow-globe-pedestal {
+    margin-top: -28px;
+    width: min(214px, 58vw);
+  }
+
+  .pedestal-plaque {
+    font-size: var(--text-base);
+  }
+}

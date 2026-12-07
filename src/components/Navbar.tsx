@@ -57,7 +57,7 @@ export const Navbar = memo(function Navbar({
 
             <button
               type="button"
-              className="btn-pill"
+              className="btn-pill navbar-icon-pill"
               aria-pressed={snowSoundOn}
               onClick={onToggleSnowSound}
               aria-label={snowSoundOn ? 'Mute snowfall sound' : 'Listen to snowfall sound'}
@@ -74,18 +74,22 @@ export const Navbar = memo(function Navbar({
                   className={`icon-layer ${snowSoundOn ? 'is-hidden' : 'is-visible'}`}
                 />
               </span>
-              <span>{snowSoundOn ? 'Snow audio on' : 'Snow sound'}</span>
+              <span className="navbar-pill-label">
+                {snowSoundOn ? 'Snow audio on' : 'Snow sound'}
+              </span>
             </button>
 
             <button
               type="button"
-              className="btn-pill"
+              className="btn-pill navbar-icon-pill"
               aria-pressed={musicPlaying}
               onClick={onToggleMusic}
               aria-label={musicPlaying ? 'Pause holiday music box' : 'Play holiday music box'}
             >
               <Music size={15} strokeWidth={1.5} aria-hidden="true" />
-              <span>{musicPlaying ? 'Playing' : 'Music box'}</span>
+              <span className="navbar-pill-label">
+                {musicPlaying ? 'Playing' : 'Music box'}
+              </span>
             </button>
           </div>
         </nav>

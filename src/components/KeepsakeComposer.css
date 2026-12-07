@@ -442,9 +442,67 @@
     gap: var(--space-8);
   }
 
+  .keepsake-grid-sealed .keepsake-preview-col {
+    order: -1;
+  }
+
   .letterpress-inner {
     min-height: 360px;
     padding: var(--space-6);
+  }
+}
+
+@media (max-width: 560px) {
+  .keepsake-form {
+    margin-top: var(--space-6);
+    gap: var(--space-4);
+  }
+
+  .seal-options {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .seal-chip {
+    justify-content: center;
+    padding-inline: var(--space-2);
+    font-size: var(--text-xs);
+  }
+
+  .form-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .form-actions .btn-ivory,
+  .form-actions .btn-secondary-crimson {
+    width: 100%;
+  }
+
+  .holiday-envelope {
+    min-height: 350px;
+  }
+
+  .envelope-front-content {
+    padding: var(--space-8) var(--space-4) var(--space-6);
+  }
+
+  .letterpress-inner {
+    min-height: 320px;
+    padding: var(--space-6) var(--space-4);
+    gap: var(--space-6);
+  }
+
+  .letterpress-salutation {
+    font-size: var(--text-xl);
+  }
+
+  .letterpress-message {
+    font-size: var(--text-base);
+  }
+
+  .reseal-btn {
+    width: 100%;
   }
 }
 

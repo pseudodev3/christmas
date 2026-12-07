@@ -61,8 +61,23 @@
   }
 }
 
-@media (max-width: 520px) {
-  .navbar-controls .btn-pill {
-    padding-inline: var(--space-3);
+@media (max-width: 560px) {
+  .navbar {
+    padding-top: var(--space-1);
+    padding-bottom: var(--space-3);
+  }
+
+  .navbar-brand {
+    font-size: var(--text-lg);
+  }
+
+  .navbar-pill-label {
+    display: none;
+  }
+
+  .navbar-icon-pill {
+    width: var(--hit-min);
+    height: var(--hit-min);
+    padding: 0;
   }
 }

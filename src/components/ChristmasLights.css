@@ -363,6 +363,24 @@
 }
 
 @media (max-width: 767px) {
+  .lights-strand {
+    height: 54px;
+  }
+
+  .lights-wire-svg {
+    height: 50px;
+  }
+
+  .light-pendant {
+    transform: translateX(-50%) scale(0.88);
+  }
+
+  .light-aura {
+    width: 46px;
+    height: 46px;
+    filter: blur(10px);
+  }
+
   .light-pendant:nth-child(even) {
     display: none;
   }
