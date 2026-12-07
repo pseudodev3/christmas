@@ -16,4 +16,4 @@
   - Velvet crimson architectural stage: `--color-crimson: #8E1726`, `--color-crimson-deep: #6D101C`, `--color-crimson-hover: #771220`, `--color-crimson-soft: rgba(142, 23, 38, 0.09)`
   - Fairy-light brushed gold: `--color-gold: #B88028`, `--color-gold-glow: #F7D486`
   - Winter spruce accent (garland & tree): `--color-pine: #1E4432`, `--color-pine-deep: #143022`
-  - Typography: `Instrument Serif` (display) + `DM Sans` (body). Zero linear gradients, zero literal colours outside `tokens.css`.
+  - Typography: `Bodoni Moda` (haute-couture optical Didone display) + `Jost` (warm geometric humanist body). Zero linear gradients, zero literal colours outside `tokens.css`.

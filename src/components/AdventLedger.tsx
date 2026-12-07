@@ -78,6 +78,8 @@ export function AdventLedger({
                 <button
                   type="button"
                   className={doorClasses}
+                  data-snow-ledge={wish.day <= 6 || isToday || isEve ? '' : undefined}
+                  data-snow-max={isEve ? '8' : '6'}
                   onClick={() => handleDoorClick(wish)}
                   aria-label={`December ${wish.day}${isToday ? ', today' : ''}${
                     !isUnlocked ? ', sealed until that date' : isOpened ? ', opened' : ', available'

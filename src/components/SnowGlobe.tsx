@@ -1,10 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Snowflake } from 'lucide-react';
-import type { LightPattern } from './ChristmasLights';
 import './SnowGlobe.css';
 
 interface SnowGlobeProps {
-  lightPattern: LightPattern;
   onShake: () => void;
 }
 
@@ -35,16 +33,11 @@ const TREE_LIGHTS = [
   { x: 0.62, y: 0.71, tone: 'crimson' },
 ] as const;
 
-export function SnowGlobe({ lightPattern, onShake }: SnowGlobeProps) {
+export function SnowGlobe({ onShake }: SnowGlobeProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const swirlRef = useRef(0.35);
   const tiltRef = useRef({ x: 0, y: 0 });
-  const patternRef = useRef(lightPattern);
   const [shaking, setShaking] = useState(false);
-
-  useEffect(() => {
-    patternRef.current = lightPattern;
-  }, [lightPattern]);
 
   const triggerShake = () => {
     swirlRef.current = 1.65;
@@ -251,34 +244,23 @@ export function SnowGlobe({ lightPattern, onShake }: SnowGlobeProps) {
       ctx.closePath();
       ctx.fill();
 
-      // Twinkling miniature tree lights
-      const mode = patternRef.current;
+      // Rich glowing miniature tree lights
       TREE_LIGHTS.forEach((lt, idx) => {
-        if (mode === 'off') return;
         const lx = lt.x * size - 16 + tx;
         const ly = lt.y * size + 24 + ty * 0.5;
-        let intensity = 0.9;
-        if (animate) {
-          if (mode === 'twinkle') {
-            intensity = 0.45 + 0.55 * Math.sin(elapsed * 3.2 + idx * 1.1);
-          } else if (mode === 'cascade') {
-            intensity = 0.35 + 0.65 * Math.sin(elapsed * 4.5 - idx * 0.48);
-          } else {
-            intensity = 0.78 + 0.22 * Math.sin(elapsed * 1.8);
-          }
-        }
+        const intensity = animate ? 0.65 + 0.35 * Math.sin(elapsed * 2.8 + idx * 1.1) : 0.92;
         const bulbColor =
           lt.tone === 'crimson' ? c.crimson : lt.tone === 'gold' ? c.gold : c.bulbSnow;
 
         ctx.fillStyle = bulbColor;
-        ctx.globalAlpha = intensity * 0.32;
+        ctx.globalAlpha = intensity * 0.42;
         ctx.beginPath();
-        ctx.arc(lx, ly, 7.5, 0, Math.PI * 2);
+        ctx.arc(lx, ly, 9.5, 0, Math.PI * 2);
         ctx.fill();
 
-        ctx.globalAlpha = Math.max(0.4, intensity);
+        ctx.globalAlpha = Math.max(0.55, intensity);
         ctx.beginPath();
-        ctx.arc(lx, ly, 3.1, 0, Math.PI * 2);
+        ctx.arc(lx, ly, 3.4, 0, Math.PI * 2);
         ctx.fill();
       });
       ctx.globalAlpha = 1;
@@ -441,7 +423,13 @@ export function SnowGlobe({ lightPattern, onShake }: SnowGlobeProps) {
         <div className="pedestal-foot" />
       </div>
 
-      <button type="button" className="btn-secondary snow-globe-cta" onClick={triggerShake}>
+      <button
+        type="button"
+        className="btn-secondary snow-globe-cta"
+        data-snow-ledge
+        data-snow-max="6"
+        onClick={triggerShake}
+      >
         <Snowflake size={15} strokeWidth={1.5} aria-hidden="true" />
         <span>Shake snow globe</span>
       </button>

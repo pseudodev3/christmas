@@ -300,7 +300,7 @@ export function KeepsakeComposer({
           <div className="keepsake-preview-col">
             {isSealed && envelopeClosed ? (
               <div className="envelope-stage">
-                <div className="holiday-envelope">
+                <div className="holiday-envelope" data-snow-ledge data-snow-max="12">
                   <svg
                     className="envelope-flap-svg"
                     viewBox="0 0 460 150"
@@ -337,7 +337,11 @@ export function KeepsakeComposer({
               </div>
             ) : (
               <div className="letterpress-wrap">
-                <div className={`letterpress-card ${isSealed ? 'letterpress-card-unfolded' : ''}`}>
+                <div
+                  className={`letterpress-card ${isSealed ? 'letterpress-card-unfolded' : ''}`}
+                  data-snow-ledge
+                  data-snow-max="12"
+                >
                   <div className="letterpress-inner">
                     <div className="letterpress-top">
                       <span className="letterpress-house">Maison Noël</span>

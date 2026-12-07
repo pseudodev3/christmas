@@ -99,15 +99,7 @@
 
 .tree-fairy-dot {
   fill: var(--color-gold-glow);
-}
-
-.tree-lights-twinkle .tree-fairy-dot,
-.tree-lights-cascade .tree-fairy-dot {
-  animation: fairyDotTwinkle 2.2s var(--ease-in-out) infinite;
-}
-
-.tree-lights-off .tree-fairy-dot {
-  opacity: 0.2;
+  animation: fairyDotTwinkle 2.4s var(--ease-in-out) infinite;
 }
 
 .tree-star-btn {

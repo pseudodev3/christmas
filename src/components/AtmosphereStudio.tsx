@@ -1,17 +1,14 @@
 import { Music, Pause, Play, Wind } from 'lucide-react';
 import { CAROL_LIST, type CarolId } from '../utils/musicBox';
-import type { LightPattern } from './ChristmasLights';
 import type { SnowDensity, SnowWarmth, SnowWind } from './SnowCanvas';
 import './AtmosphereStudio.css';
 
 interface AtmosphereStudioProps {
-  lightPattern: LightPattern;
   density: SnowDensity;
   wind: SnowWind;
   warmth: SnowWarmth;
   musicPlaying: boolean;
   carol: CarolId;
-  onLightPatternChange: (next: LightPattern) => void;
   onDensityChange: (next: SnowDensity) => void;
   onWindChange: (next: SnowWind) => void;
   onWarmthChange: (next: SnowWarmth) => void;
@@ -21,13 +18,11 @@ interface AtmosphereStudioProps {
 }
 
 export function AtmosphereStudio({
-  lightPattern,
   density,
   wind,
   warmth,
   musicPlaying,
   carol,
-  onLightPatternChange,
   onDensityChange,
   onWindChange,
   onWarmthChange,
@@ -38,41 +33,17 @@ export function AtmosphereStudio({
   return (
     <section id="atmosphere" className="atmosphere-section" aria-labelledby="atmosphere-heading">
       <div className="container">
-        <div className="atmosphere-panel">
+        <div className="atmosphere-panel" data-snow-ledge data-snow-max="12">
           <div className="atmosphere-head">
             <h2 id="atmosphere-heading" className="section-title">
-              Lights, snow & holiday music box
+              Snowfall & holiday music box
             </h2>
             <p className="section-subtitle">
-              Tailor the Christmas lights above, snowfall drift, and celesta carol melody.
+              Shape the settling winter snowfall or listen to classic celesta carols.
             </p>
           </div>
 
           <div className="atmosphere-controls">
-            <div className="control-group" role="group" aria-label="Christmas lights pattern">
-              <span className="control-label">Christmas lights</span>
-              <div className="segmented-track">
-                {(
-                  [
-                    { id: 'twinkle', label: 'Twinkle' },
-                    { id: 'cascade', label: 'Cascade' },
-                    { id: 'warm', label: 'Warm' },
-                    { id: 'off', label: 'Off' },
-                  ] as { id: LightPattern; label: string }[]
-                ).map((opt) => (
-                  <button
-                    key={opt.id}
-                    type="button"
-                    className="segmented-btn"
-                    aria-pressed={lightPattern === opt.id}
-                    onClick={() => onLightPatternChange(opt.id)}
-                  >
-                    {opt.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
             <div className="control-group" role="group" aria-label="Snowfall density">
               <span className="control-label">Snowfall</span>
               <div className="segmented-track">

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ChristmasLights, type LightPattern } from './components/ChristmasLights';
+import { ChristmasLights } from './components/ChristmasLights';
 import {
   SnowCanvas,
   type SnowDensity,
@@ -25,7 +25,6 @@ import {
   type CarolId,
 } from './utils/musicBox';
 
-const LIGHT_CYCLE: LightPattern[] = ['twinkle', 'cascade', 'warm', 'off'];
 const DENSITY_CYCLE: SnowDensity[] = ['gentle', 'flurry', 'still'];
 const OPENED_STORAGE_KEY = 'maison-noel-opened-days';
 
@@ -56,11 +55,11 @@ function loadOpenedDays(): number[] {
 }
 
 export function App() {
-  const [lightPattern, setLightPattern] = useState<LightPattern>('twinkle');
   const [snowDensity, setSnowDensity] = useState<SnowDensity>('gentle');
   const [snowWind, setSnowWind] = useState<SnowWind>('calm');
   const [snowWarmth, setSnowWarmth] = useState<SnowWarmth>('crimson-gold');
   const [gustTrigger, setGustTrigger] = useState(0);
+  const [cascadePulse, setCascadePulse] = useState(0);
 
   const [musicPlaying, setMusicPlaying] = useState(false);
   const [carol, setCarol] = useState<CarolId>('silent-night');
@@ -110,14 +109,6 @@ export function App() {
     };
   }, []);
 
-  const cycleLights = () => {
-    setLightPattern((prev) => {
-      const next = LIGHT_CYCLE[(LIGHT_CYCLE.indexOf(prev) + 1) % LIGHT_CYCLE.length];
-      if (musicPlaying) playBellNote(LIGHT_CYCLE.indexOf(next));
-      return next;
-    });
-  };
-
   const cycleSnow = () => {
     setSnowDensity((prev) => {
       const next = DENSITY_CYCLE[(DENSITY_CYCLE.indexOf(prev) + 1) % DENSITY_CYCLE.length];
@@ -164,11 +155,11 @@ export function App() {
   };
 
   const handleStarClick = () => {
-    setLightPattern('cascade');
+    setCascadePulse((p) => p + 1);
     setSnowDensity('flurry');
     setGustTrigger((g) => g + 1);
     if (musicPlaying) playFestiveArpeggio();
-    notify('Christmas lights set to cascade with a fresh snow flurry.');
+    notify('A fresh snow flurry drifts over the house.');
   };
 
   const handleOrnamentHung = () => {
@@ -251,23 +242,17 @@ export function App() {
         gustTrigger={gustTrigger}
       />
 
-      <ChristmasLights
-        pattern={lightPattern}
-        chimeOnTap={musicPlaying}
-      />
+      <ChristmasLights chimeOnBrush={musicPlaying} cascadePulse={cascadePulse} />
 
       <Navbar
-        lightPattern={lightPattern}
         snowDensity={snowDensity}
         musicPlaying={musicPlaying}
-        onCycleLights={cycleLights}
         onCycleSnow={cycleSnow}
         onToggleMusic={toggleMusic}
       />
 
       <main id="main-content">
         <Hero
-          lightPattern={lightPattern}
           onPrimaryAction={() => scrollToSection('keepsake')}
           onTreeAction={() => scrollToSection('wish-tree')}
           onShakeGlobe={handleShakeGlobe}
@@ -275,7 +260,6 @@ export function App() {
         />
 
         <WishTree
-          lightPattern={lightPattern}
           onStarClick={handleStarClick}
           onOrnamentHung={handleOrnamentHung}
           onOrnamentInspect={(idx) => {
@@ -292,13 +276,11 @@ export function App() {
         />
 
         <AtmosphereStudio
-          lightPattern={lightPattern}
           density={snowDensity}
           wind={snowWind}
           warmth={snowWarmth}
           musicPlaying={musicPlaying}
           carol={carol}
-          onLightPatternChange={setLightPattern}
           onDensityChange={setSnowDensity}
           onWindChange={setSnowWind}
           onWarmthChange={setSnowWarmth}

@@ -1,48 +1,38 @@
-@keyframes lightTwinkle {
+@keyframes bulbIncandescentGlow {
   0%,
   100% {
     opacity: 1;
     transform: scale(1);
   }
   50% {
-    opacity: 0.62;
-    transform: scale(0.94);
+    opacity: 0.8;
+    transform: scale(0.96);
   }
 }
 
-@keyframes lightCascade {
+@keyframes auraBreathe {
   0%,
   100% {
-    opacity: 0.45;
-    transform: scale(0.92);
-  }
-  35% {
-    opacity: 1;
-    transform: scale(1.08);
-  }
-}
-
-@keyframes lightWarmBreathe {
-  0%,
-  100% {
-    opacity: 0.96;
+    opacity: 0.85;
+    transform: translate(-50%, -20%) scale(1);
   }
   50% {
-    opacity: 0.78;
+    opacity: 0.52;
+    transform: translate(-50%, -20%) scale(0.88);
   }
 }
 
-@keyframes bulbSwing {
+@keyframes bulbGentleSway {
   0% {
     transform: translateX(-50%) rotate(0deg);
   }
-  25% {
-    transform: translateX(-50%) rotate(16deg);
+  22% {
+    transform: translateX(-50%) rotate(15deg);
   }
-  55% {
-    transform: translateX(-50%) rotate(-12deg);
+  50% {
+    transform: translateX(-50%) rotate(-11deg);
   }
-  80% {
+  76% {
     transform: translateX(-50%) rotate(5deg);
   }
   100% {
@@ -55,7 +45,7 @@
   top: 0;
   z-index: 45;
   width: 100%;
-  height: 52px;
+  height: 68px;
   pointer-events: none;
   user-select: none;
 }
@@ -64,22 +54,29 @@
   position: absolute;
   inset: 0;
   width: 100%;
-  height: 52px;
+  height: 64px;
+  overflow: visible;
 }
 
-.lights-wire-path {
+.lights-wire-shadow {
   fill: none;
-  stroke: var(--color-pine-deep);
-  stroke-width: 2.2;
+  stroke: var(--color-snow-settled-shadow);
+  stroke-width: 5;
+  transform: translateY(3px);
 }
 
 .lights-wire-garland {
   fill: none;
   stroke: var(--color-pine);
-  stroke-width: 4.5;
-  stroke-dasharray: 2 7;
+  stroke-width: 7;
+  stroke-dasharray: 2 5;
   stroke-linecap: round;
-  opacity: 0.72;
+}
+
+.lights-wire-core {
+  fill: none;
+  stroke: var(--color-pine-deep);
+  stroke-width: 2.2;
 }
 
 .lights-bulb-layer {
@@ -88,106 +85,112 @@
   height: 100%;
 }
 
-.light-socket-btn {
+.light-pendant {
   position: absolute;
   transform: translateX(-50%);
   transform-origin: top center;
-  width: 34px;
+  width: 30px;
   height: 44px;
-  padding: 0;
-  border: 0;
-  background-color: transparent;
   display: flex;
   flex-direction: column;
   align-items: center;
   pointer-events: auto;
-  border-radius: var(--radius-md);
+  cursor: pointer;
 }
 
-.light-socket-btn:active {
-  transform: translateX(-50%) scale(0.96);
+.light-is-swaying {
+  animation: bulbGentleSway 760ms var(--ease-out);
 }
 
-.light-is-swinging {
-  animation: bulbSwing 620ms var(--ease-out);
+/* Soft wide ambient halo cast behind each glass bulb */
+.light-aura {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  width: 68px;
+  height: 68px;
+  border-radius: var(--radius-pill);
+  filter: blur(16px);
+  pointer-events: none;
+  animation: auraBreathe 3.6s var(--ease-in-out) infinite;
 }
 
 .light-cap {
-  width: 7px;
-  height: 6px;
+  position: relative;
+  z-index: 2;
+  width: 8px;
+  height: 7px;
   border-radius: 2px 2px 1px 1px;
-  background-color: var(--color-pine-deep);
+  background-color: var(--color-bulb-brass);
+  border-bottom: 1px solid var(--color-pine-deep);
 }
 
 .light-glass {
   position: relative;
-  width: 12px;
-  height: 18px;
-  border-radius: 50% 50% 55% 55% / 38% 38% 62% 62%;
+  z-index: 2;
+  width: 13px;
+  height: 21px;
+  border-radius: 48% 48% 54% 54% / 36% 36% 64% 64%;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition:
-    opacity var(--duration-std) var(--ease-out),
-    transform var(--duration-std) var(--ease-out),
-    background-color var(--duration-std) var(--ease-out);
+  animation: bulbIncandescentGlow 3.2s var(--ease-in-out) infinite;
 }
 
-.light-filament {
-  width: 4px;
-  height: 7px;
+/* Bright white-hot incandescent filament core inside the glass */
+.light-core {
+  width: 5px;
+  height: 9px;
   border-radius: var(--radius-pill);
-  background-color: var(--color-bulb-snow);
-  opacity: 0.75;
+  filter: blur(0.6px);
 }
 
-.light-tone-crimson.light-is-lit .light-glass {
+.light-tone-crimson .light-glass {
   background-color: var(--color-bulb-crimson);
-  box-shadow: var(--shadow-bulb-crimson);
+  box-shadow: var(--glow-bulb-crimson);
+}
+.light-tone-crimson .light-core {
+  background-color: var(--color-bulb-crimson-core);
+}
+.light-tone-crimson .light-aura {
+  background-color: var(--aura-bulb-crimson);
 }
 
-.light-tone-gold.light-is-lit .light-glass {
+.light-tone-gold .light-glass {
   background-color: var(--color-bulb-gold);
-  box-shadow: var(--shadow-bulb-gold);
+  box-shadow: var(--glow-bulb-gold);
+}
+.light-tone-gold .light-core {
+  background-color: var(--color-bulb-gold-core);
+}
+.light-tone-gold .light-aura {
+  background-color: var(--aura-bulb-gold);
 }
 
-.light-tone-snow.light-is-lit .light-glass {
+.light-tone-snow .light-glass {
   background-color: var(--color-bulb-snow);
-  box-shadow: var(--shadow-bulb-snow);
-  border: 1px solid var(--color-gold-soft);
+  box-shadow: var(--glow-bulb-snow);
+}
+.light-tone-snow .light-core {
+  background-color: var(--color-bulb-snow-core);
+}
+.light-tone-snow .light-aura {
+  background-color: var(--aura-bulb-snow);
 }
 
-.light-tone-pine.light-is-lit .light-glass {
+.light-tone-pine .light-glass {
   background-color: var(--color-bulb-pine);
-  box-shadow: var(--shadow-bulb-pine);
+  box-shadow: var(--glow-bulb-pine);
 }
-
-.light-is-off .light-glass {
-  background-color: var(--color-bulb-off);
-  box-shadow: none;
-  opacity: 0.55;
+.light-tone-pine .light-core {
+  background-color: var(--color-bulb-pine-core);
 }
-
-.light-is-off .light-filament {
-  opacity: 0.15;
-}
-
-.lights-pattern-twinkle .light-is-lit .light-glass {
-  animation: lightTwinkle 2.8s var(--ease-in-out) infinite;
-  animation-delay: inherit;
-}
-
-.lights-pattern-cascade .light-is-lit .light-glass {
-  animation: lightCascade 1.9s var(--ease-in-out) infinite;
-  animation-delay: inherit;
-}
-
-.lights-pattern-warm .light-is-lit .light-glass {
-  animation: lightWarmBreathe 4.2s var(--ease-in-out) infinite;
+.light-tone-pine .light-aura {
+  background-color: var(--aura-bulb-pine);
 }
 
 @media (max-width: 767px) {
-  .light-socket-btn:nth-child(even) {
+  .light-pendant:nth-child(even) {
     display: none;
   }
 }

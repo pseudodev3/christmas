@@ -1,14 +1,14 @@
 /* Maison Noël — Soft-Luxury Snow-White & Velvet Crimson Design Tokens
  * Strict Floor §3.1: Every colour and font lives exclusively here.
- * Strict Colour §6: Warm snow-white neutrals (never pure #fff/#000) + holly crimson + fairy-light gold + spruce pine; zero linear gradients.
+ * Typography: Bodoni Moda (haute-couture optical Didone display) + Jost (warm geometric humanist).
  */
 
 :root {
   /* Snow-white frosted alabaster & porcelain surfaces */
   --color-bg: #FAF6F0;
-  --color-surface: #F3ECE2;
+  --color-surface: #F2EAE0;
   --color-surface-raised: #FDFBF7;
-  --color-surface-hover: #ECE2D5;
+  --color-surface-hover: #EAE0D2;
   --color-backdrop: rgba(30, 14, 18, 0.72);
 
   /* Ink on snow-white surfaces (WCAG AAA contrast verified) */
@@ -16,12 +16,12 @@
   --color-fg-muted: #5A4B4E;
   --color-fg-subtle: #78676A;
 
-  /* Structural hairline borders & image outlines (§8 light mode pure black 10%) */
+  /* Structural hairline borders & image outlines (§8) */
   --color-border: rgba(31, 20, 23, 0.11);
   --color-border-strong: rgba(31, 20, 23, 0.22);
   --color-image-outline: oklch(0 0 0 / 0.10);
 
-  /* Accent 1: Velvet Holly Crimson (primary CTA, festive bands, wax seals) */
+  /* Accent 1: Velvet Holly Crimson */
   --color-primary: #8E1726;
   --color-primary-hover: #771220;
   --color-primary-active: #620D19;
@@ -33,38 +33,73 @@
   --color-on-primary-border: rgba(250, 246, 240, 0.22);
   --color-on-primary-surface: rgba(250, 246, 240, 0.10);
 
-  /* Accent 2: Fairy-Light Warm Brass Gold */
+  /* Accent 2: Warm Brass Gold */
   --color-gold: #B67D24;
   --color-gold-bright: #E5B454;
   --color-gold-glow: #FFE29A;
-  --color-gold-soft: rgba(182, 125, 36, 0.12);
+  --color-gold-soft: rgba(182, 125, 36, 0.14);
 
-  /* Accent 3: Nordic Spruce Pine (garland wire, tree boughs, wreath) */
+  /* Accent 3: Nordic Spruce Pine */
   --color-pine: #1E4432;
-  --color-pine-deep: #132C20;
-  --color-pine-light: #2D6048;
+  --color-pine-deep: #12291E;
+  --color-pine-light: #2E644A;
 
-  /* Fairy light bulb palette */
-  --color-bulb-crimson: #D92638;
-  --color-bulb-gold: #F5B841;
-  --color-bulb-snow: #FFF7E4;
-  --color-bulb-pine: #2E8B57;
-  --color-bulb-off: #C5B9B2;
+  /* Rich incandescent fairy-light bulb palette */
+  --color-bulb-crimson: #E6223A;
+  --color-bulb-crimson-core: #FFD5DA;
+  --color-bulb-gold: #FFB627;
+  --color-bulb-gold-core: #FFF5D1;
+  --color-bulb-snow: #FFE8A3;
+  --color-bulb-snow-core: #FFFDF6;
+  --color-bulb-pine: #1FA866;
+  --color-bulb-pine-core: #D2FFE8;
+  --color-bulb-brass: #7B5A28;
+
+  /* Layered real atmospheric bloom glows (multi-stop box-shadow) */
+  --glow-bulb-crimson:
+    0 0 6px rgba(255, 185, 195, 0.95),
+    0 0 16px rgba(230, 34, 58, 0.92),
+    0 0 34px rgba(210, 24, 48, 0.68),
+    0 6px 56px rgba(190, 20, 42, 0.44);
+  --glow-bulb-gold:
+    0 0 6px rgba(255, 244, 204, 0.98),
+    0 0 18px rgba(255, 182, 39, 0.95),
+    0 0 38px rgba(242, 158, 28, 0.72),
+    0 6px 60px rgba(230, 146, 20, 0.48);
+  --glow-bulb-snow:
+    0 0 7px rgba(255, 252, 240, 0.98),
+    0 0 18px rgba(255, 224, 138, 0.92),
+    0 0 36px rgba(248, 196, 94, 0.66),
+    0 6px 56px rgba(238, 184, 78, 0.42);
+  --glow-bulb-pine:
+    0 0 6px rgba(210, 255, 232, 0.92),
+    0 0 16px rgba(31, 168, 102, 0.88),
+    0 0 34px rgba(26, 138, 84, 0.62),
+    0 6px 54px rgba(22, 118, 72, 0.38);
+
+  --aura-bulb-crimson: rgba(230, 34, 58, 0.34);
+  --aura-bulb-gold: rgba(255, 182, 39, 0.40);
+  --aura-bulb-snow: rgba(255, 214, 120, 0.36);
+  --aura-bulb-pine: rgba(31, 168, 102, 0.28);
 
   /* Snow globe interior nocturnal sanctuary tones */
   --color-globe-sky: #162421;
   --color-globe-sky-deep: #0E1816;
-  --color-globe-glass-rim: rgba(255, 252, 245, 0.72);
-  --color-globe-glass-shine: rgba(255, 255, 255, 0.34);
+  --color-globe-glass-rim: rgba(255, 252, 245, 0.76);
+  --color-globe-glass-shine: rgba(255, 255, 255, 0.38);
   --color-globe-snow-drift: #F7F2EA;
   --color-globe-chalet: #8E1726;
   --color-globe-window: #FFD97D;
 
-  /* Snow canvas particle tones (visible on both snow-white and crimson) */
-  --color-snow-frost: rgba(164, 178, 192, 0.78);
-  --color-snow-crimson: rgba(142, 23, 38, 0.34);
-  --color-snow-bright: rgba(252, 249, 244, 0.94);
-  --color-snow-gold: rgba(229, 180, 84, 0.72);
+  /* Falling & settled snow canvas tokens */
+  --color-snow-frost: rgba(154, 172, 190, 0.82);
+  --color-snow-crimson: rgba(142, 23, 38, 0.36);
+  --color-snow-bright: rgba(253, 251, 247, 0.96);
+  --color-snow-gold: rgba(229, 180, 84, 0.74);
+  --color-snow-settled: #FDFCF9;
+  --color-snow-settled-outline: rgba(112, 132, 156, 0.38);
+  --color-snow-settled-shadow: rgba(31, 20, 23, 0.14);
+  --color-snow-settled-glint: rgba(255, 255, 255, 0.95);
 
   /* Semantic state tones (AA+ contrast) */
   --color-error: #A61C28;
@@ -72,24 +107,24 @@
   --color-success: #1E5A3C;
   --color-success-surface: rgba(30, 90, 60, 0.10);
 
-  /* Typography — 2 families max (§5) */
-  --font-display: 'Instrument Serif', Georgia, serif;
-  --font-body: 'DM Sans', system-ui, -apple-system, sans-serif;
+  /* Typography — 2 families max (§5): Bodoni Moda + Jost */
+  --font-display: 'Bodoni Moda', 'Didot', 'Bodoni MT', Georgia, serif;
+  --font-body: 'Jost', system-ui, -apple-system, sans-serif;
 
   /* Type scale (§5) */
   --text-xs: 0.75rem;
   --text-sm: 0.875rem;
   --text-base: 1rem;
-  --text-lg: 1.25rem;
-  --text-xl: 1.5rem;
-  --text-display: clamp(2.1rem, 3.4vw, 3rem);
-  --text-hero: clamp(2.9rem, 5.4vw, 4.75rem);
+  --text-lg: 1.2rem;
+  --text-xl: 1.45rem;
+  --text-display: clamp(2rem, 3.2vw, 2.85rem);
+  --text-hero: clamp(2.75rem, 4.9vw, 4.35rem);
 
   /* Leading & tracking */
-  --leading-tight: 1.05;
+  --leading-tight: 1.06;
   --leading-heading: 1.15;
-  --leading-body: 1.55;
-  --tracking-heading: -0.02em;
+  --leading-body: 1.58;
+  --tracking-heading: -0.025em;
   --tracking-body: 0em;
 
   /* Spacing scale (§7: 4, 8, 12, 16, 24, 32, 48, 64, 96) */
@@ -111,15 +146,12 @@
   --radius-outer: 24px;
   --radius-pill: 9999px;
 
-  /* Elevation shadows (§8 — refined, warm) */
+  /* Elevation shadows (§8) */
   --shadow-sm: 0 1px 2px rgba(31, 20, 23, 0.06);
   --shadow-md: 0 6px 18px rgba(31, 20, 23, 0.09);
   --shadow-lg: 0 16px 40px rgba(31, 20, 23, 0.14);
-  --shadow-crimson: 0 14px 36px rgba(106, 16, 28, 0.24);
-  --shadow-bulb-crimson: 0 0 16px rgba(217, 38, 56, 0.72);
-  --shadow-bulb-gold: 0 0 18px rgba(245, 184, 65, 0.84);
-  --shadow-bulb-snow: 0 0 16px rgba(255, 226, 154, 0.88);
-  --shadow-bulb-pine: 0 0 14px rgba(46, 139, 87, 0.65);
+  --shadow-crimson: 0 14px 36px rgba(106, 16, 28, 0.26);
+  --shadow-bulb-gold: 0 0 18px rgba(255, 182, 39, 0.86);
 
   /* Layout invariants */
   --container-max: 1200px;

@@ -1,23 +1,13 @@
-import { Music, Snowflake, SunMedium } from 'lucide-react';
-import type { LightPattern } from './ChristmasLights';
+import { Music, Snowflake } from 'lucide-react';
 import type { SnowDensity } from './SnowCanvas';
 import './Navbar.css';
 
 interface NavbarProps {
-  lightPattern: LightPattern;
   snowDensity: SnowDensity;
   musicPlaying: boolean;
-  onCycleLights: () => void;
   onCycleSnow: () => void;
   onToggleMusic: () => void;
 }
-
-const LIGHT_LABELS: Record<LightPattern, string> = {
-  twinkle: 'Lights: Twinkle',
-  cascade: 'Lights: Cascade',
-  warm: 'Lights: Warm',
-  off: 'Lights: Off',
-};
 
 const SNOW_LABELS: Record<SnowDensity, string> = {
   still: 'Snow: Still',
@@ -26,10 +16,8 @@ const SNOW_LABELS: Record<SnowDensity, string> = {
 };
 
 export function Navbar({
-  lightPattern,
   snowDensity,
   musicPlaying,
-  onCycleLights,
   onCycleSnow,
   onToggleMusic,
 }: NavbarProps) {
@@ -52,16 +40,6 @@ export function Navbar({
           </a>
 
           <div className="navbar-controls">
-            <button
-              type="button"
-              className="btn-pill"
-              onClick={onCycleLights}
-              aria-label={`Cycle Christmas lights mode, currently ${lightPattern}`}
-            >
-              <SunMedium size={15} strokeWidth={1.5} aria-hidden="true" />
-              <span>{LIGHT_LABELS[lightPattern]}</span>
-            </button>
-
             <button
               type="button"
               className="btn-pill navbar-snow-pill"

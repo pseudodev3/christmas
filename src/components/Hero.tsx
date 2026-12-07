@@ -1,11 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Gift } from 'lucide-react';
-import type { LightPattern } from './ChristmasLights';
 import { SnowGlobe } from './SnowGlobe';
 import './Hero.css';
 
 interface HeroProps {
-  lightPattern: LightPattern;
   onPrimaryAction: () => void;
   onTreeAction: () => void;
   onShakeGlobe: () => void;
@@ -48,7 +46,6 @@ function getChristmasCountdown(now: Date): CountdownParts {
 }
 
 export function Hero({
-  lightPattern,
   onPrimaryAction,
   onTreeAction,
   onShakeGlobe,
@@ -88,10 +85,22 @@ export function Hero({
           </p>
 
           <div className="hero-actions">
-            <button type="button" className="btn-primary" onClick={onPrimaryAction}>
+            <button
+              type="button"
+              className="btn-primary"
+              data-snow-ledge
+              data-snow-max="7"
+              onClick={onPrimaryAction}
+            >
               Seal a Christmas card
             </button>
-            <button type="button" className="btn-secondary" onClick={onTreeAction}>
+            <button
+              type="button"
+              className="btn-secondary"
+              data-snow-ledge
+              data-snow-max="6"
+              onClick={onTreeAction}
+            >
               Hang a tree wish
             </button>
           </div>
@@ -124,7 +133,7 @@ export function Hero({
         </div>
 
         <div className="hero-media">
-          <SnowGlobe lightPattern={lightPattern} onShake={onShakeGlobe} />
+          <SnowGlobe onShake={onShakeGlobe} />
         </div>
       </div>
     </section>

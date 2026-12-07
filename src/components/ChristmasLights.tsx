@@ -2,12 +2,9 @@ import { useState } from 'react';
 import { playBellNote } from '../utils/musicBox';
 import './ChristmasLights.css';
 
-export type LightPattern = 'twinkle' | 'cascade' | 'warm' | 'off';
-
 interface ChristmasLightsProps {
-  pattern: LightPattern;
-  chimeOnTap: boolean;
-  onBulbTap?: (index: number) => void;
+  chimeOnBrush: boolean;
+  cascadePulse: number;
 }
 
 interface BulbSpec {
@@ -15,95 +12,109 @@ interface BulbSpec {
   xPercent: number;
   dropPx: number;
   tone: 'crimson' | 'gold' | 'snow' | 'pine';
+  durationSec: number;
+  delayMs: number;
 }
 
-const BULB_TONES: BulbSpec['tone'][] = ['crimson', 'gold', 'snow', 'crimson', 'pine', 'gold'];
+const BULB_TONES: BulbSpec['tone'][] = [
+  'crimson',
+  'gold',
+  'snow',
+  'crimson',
+  'gold',
+  'pine',
+  'gold',
+  'crimson',
+  'snow',
+];
 
-// 18 bulbs arranged along 3 gentle scalloped catenary curves
-const BULBS: BulbSpec[] = Array.from({ length: 18 }, (_, i) => {
-  const xPercent = ((i + 0.5) / 18) * 100;
-  const localT = ((i % 6) + 0.5) / 6; // 0..1 across each scallop
+const BULBS: BulbSpec[] = Array.from({ length: 21 }, (_, i) => {
+  const xPercent = ((i + 0.5) / 21) * 100;
+  const localT = ((i % 7) + 0.5) / 7;
   const sag = Math.sin(localT * Math.PI);
-  const dropPx = Math.round(12 + sag * 20);
+  const dropPx = Math.round(11 + sag * 24);
   return {
     id: i,
     xPercent,
     dropPx,
     tone: BULB_TONES[i % BULB_TONES.length],
+    durationSec: 2.9 + (i % 5) * 0.45,
+    delayMs: (i * 190) % 1900,
   };
 });
 
-export function ChristmasLights({ pattern, chimeOnTap, onBulbTap }: ChristmasLightsProps) {
-  const [dimmedIds, setDimmedIds] = useState<number[]>([]);
-  const [swingingIds, setSwingingIds] = useState<number[]>([]);
+export function ChristmasLights({ chimeOnBrush, cascadePulse }: ChristmasLightsProps) {
+  const [swayingIds, setSwayingIds] = useState<number[]>([]);
 
-  const handleTap = (id: number) => {
-    setDimmedIds((prev) =>
-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
-    );
-    setSwingingIds((prev) => (prev.includes(id) ? prev : [...prev, id]));
+  const nudgeBulb = (id: number) => {
+    setSwayingIds((prev) => (prev.includes(id) ? prev : [...prev, id]));
     window.setTimeout(() => {
-      setSwingingIds((prev) => prev.filter((item) => item !== id));
-    }, 650);
-
-    if (chimeOnTap) {
+      setSwayingIds((prev) => prev.filter((item) => item !== id));
+    }, 780);
+    if (chimeOnBrush) {
       playBellNote(id);
     }
-    onBulbTap?.(id);
   };
 
   return (
     <div
-      className={`lights-strand lights-pattern-${pattern}`}
-      aria-label="Interactive Christmas fairy lights garland"
+      className={`lights-strand ${cascadePulse > 0 ? 'lights-cascade-boost' : ''}`}
+      data-cascade={cascadePulse}
+      aria-hidden="true"
     >
       <svg
         className="lights-wire-svg"
-        viewBox="0 0 1200 52"
+        viewBox="0 0 1200 64"
         preserveAspectRatio="none"
-        aria-hidden="true"
       >
+        {/* Dark spruce braided cord */}
         <path
-          d="M 0 10 Q 200 44 400 10 Q 600 44 800 10 Q 1000 44 1200 10"
-          className="lights-wire-path"
+          d="M 0 10 Q 200 50 400 10 Q 600 50 800 10 Q 1000 50 1200 10"
+          className="lights-wire-shadow"
         />
         <path
-          d="M 0 12 Q 200 46 400 12 Q 600 46 800 12 Q 1000 46 1200 12"
+          d="M 0 9 Q 200 49 400 9 Q 600 49 800 9 Q 1000 49 1200 9"
           className="lights-wire-garland"
+        />
+        <path
+          d="M 0 9 Q 200 49 400 9 Q 600 49 800 9 Q 1000 49 1200 9"
+          className="lights-wire-core"
         />
       </svg>
 
       <div className="lights-bulb-layer">
-        {BULBS.map((bulb, idx) => {
-          const isLit = pattern !== 'off' && !dimmedIds.includes(bulb.id);
-          const isSwinging = swingingIds.includes(bulb.id);
+        {BULBS.map((bulb) => {
+          const isSwaying = swayingIds.includes(bulb.id);
 
           return (
-            <button
+            <span
               key={bulb.id}
-              type="button"
               className={[
-                'light-socket-btn',
+                'light-pendant',
                 `light-tone-${bulb.tone}`,
-                isLit ? 'light-is-lit' : 'light-is-off',
-                isSwinging ? 'light-is-swinging' : '',
+                isSwaying ? 'light-is-swaying' : '',
               ]
                 .filter(Boolean)
                 .join(' ')}
               style={{
                 left: `${bulb.xPercent}%`,
                 top: `${bulb.dropPx}px`,
-                animationDelay: `${(idx % 6) * 180}ms`,
               }}
-              onClick={() => handleTap(bulb.id)}
-              aria-label={`Christmas light ${bulb.id + 1}, ${isLit ? 'lit' : 'unlit'}. Click to toggle and chime.`}
-              aria-pressed={isLit}
+              onPointerEnter={() => nudgeBulb(bulb.id)}
+              onClick={() => nudgeBulb(bulb.id)}
             >
-              <span className="light-cap" aria-hidden="true" />
-              <span className="light-glass" aria-hidden="true">
-                <span className="light-filament" />
+              <span className="light-aura" />
+              <span className="light-cap" />
+              <span
+                className="light-glass"
+                style={{
+                  animationDuration: `${bulb.durationSec}s`,
+                  animationDelay: `${bulb.delayMs}ms`,
+                }}
+              >
+                <span className="light-core" />
               </span>
-            </button>
+            </span>
           );
         })}
       </div>

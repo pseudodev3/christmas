@@ -1,6 +1,5 @@
 import { useState, type FormEvent } from 'react';
 import { Plus, Star } from 'lucide-react';
-import type { LightPattern } from './ChristmasLights';
 import './WishTree.css';
 
 export type BaubleFinish = 'crimson' | 'ivory' | 'gold';
@@ -94,14 +93,12 @@ function loadOrnaments(): TreeOrnament[] {
 }
 
 interface WishTreeProps {
-  lightPattern: LightPattern;
   onStarClick: () => void;
   onOrnamentHung: (wish: string) => void;
   onOrnamentInspect: (index: number) => void;
 }
 
 export function WishTree({
-  lightPattern,
   onStarClick,
   onOrnamentHung,
   onOrnamentInspect,
@@ -169,7 +166,11 @@ export function WishTree({
     >
       <div className="container wish-tree-grid">
         <div className="tree-stage">
-          <div className={`tree-canvas-frame tree-lights-${lightPattern}`}>
+          <div
+            className="tree-canvas-frame"
+            data-snow-ledge
+            data-snow-max="12"
+          >
             <svg
               className="tree-svg"
               viewBox="0 0 360 440"
@@ -281,7 +282,12 @@ export function WishTree({
             Hang a gleaming bauble with your holiday wish on our evergreens.
           </p>
 
-          <div className="ornament-reading-card" aria-live="polite">
+          <div
+            className="ornament-reading-card"
+            data-snow-ledge
+            data-snow-max="11"
+            aria-live="polite"
+          >
             <div className="ornament-reading-head">
               <span className={`reading-swatch reading-swatch-${selected.finish}`} aria-hidden="true" />
               <span className="reading-author">{selected.author}</span>
