@@ -69,7 +69,7 @@
 .modal-date {
   font-size: var(--text-sm);
   font-weight: 500;
-  color: var(--color-primary);
+  color: var(--color-brand-accent);
 }
 
 .modal-close {
@@ -101,7 +101,7 @@
 .modal-title {
   margin-top: var(--space-6);
   font-size: var(--text-display);
-  color: var(--color-primary);
+  color: var(--color-hero-title);
 }
 
 .modal-blessing {

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ChristmasLights } from './components/ChristmasLights';
+import { FrostOverlay } from './components/FrostOverlay';
 import {
   SnowCanvas,
   type SnowDensity,
@@ -115,6 +116,16 @@ export function App() {
         window.clearTimeout(toastTimerRef.current);
       }
     };
+  }, []);
+
+  useEffect(() => {
+    const syncTimeOfDay = () => {
+      const hour = new Date().getHours();
+      document.documentElement.dataset.theme = hour >= 19 || hour < 6 ? 'night' : 'day';
+    };
+    syncTimeOfDay();
+    const clockId = window.setInterval(syncTimeOfDay, 60000);
+    return () => window.clearInterval(clockId);
   }, []);
 
   useEffect(() => {
@@ -272,6 +283,8 @@ export function App() {
         warmth={snowWarmth}
         gustTrigger={gustTrigger}
       />
+
+      <FrostOverlay density={snowDensity} />
 
       <ChristmasLights chimeOnBrush={musicPlaying} cascadePulse={cascadePulse} />
 

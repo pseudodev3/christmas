@@ -1,0 +1,106 @@
+.frost-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 35;
+  pointer-events: none;
+  overflow: hidden;
+  transition: opacity var(--duration-large) var(--ease-out);
+}
+
+.frost-level-still {
+  opacity: 0.42;
+}
+
+.frost-level-gentle {
+  opacity: 0.78;
+}
+
+.frost-level-flurry {
+  opacity: 1;
+}
+
+.frost-viewport-rime {
+  position: absolute;
+  inset: 0;
+  box-shadow: var(--shadow-frost-viewport);
+}
+
+/* Soft blurred condensation haze tucked strictly in the four corners */
+.frost-mist {
+  position: absolute;
+  width: 210px;
+  height: 210px;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-frost-mist);
+  filter: blur(52px);
+}
+
+.frost-mist-tl {
+  top: -115px;
+  left: -115px;
+}
+
+.frost-mist-tr {
+  top: -115px;
+  right: -115px;
+}
+
+.frost-mist-bl {
+  bottom: -115px;
+  left: -115px;
+}
+
+.frost-mist-br {
+  bottom: -115px;
+  right: -115px;
+}
+
+.frost-corner {
+  position: absolute;
+  width: min(176px, 26vw);
+  height: min(176px, 26vw);
+}
+
+.frost-tl {
+  top: 0;
+  left: 0;
+}
+
+.frost-tr {
+  top: 0;
+  right: 0;
+  transform: scaleX(-1);
+}
+
+.frost-bl {
+  bottom: 0;
+  left: 0;
+  transform: scaleY(-1);
+}
+
+.frost-br {
+  bottom: 0;
+  right: 0;
+  transform: scale(-1);
+}
+
+.frost-stroke-main {
+  stroke: var(--color-frost-crystal);
+  stroke-width: 1.25;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.frost-stroke-fine {
+  stroke: var(--color-frost-crystal-fine);
+  stroke-width: 0.85;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@media (max-width: 640px) {
+  .frost-corner {
+    width: 112px;
+    height: 112px;
+  }
+}

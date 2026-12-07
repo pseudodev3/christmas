@@ -1,20 +1,35 @@
 /* Maison Noël — Soft-Luxury Snow-White & Velvet Crimson Design Tokens
+ * Automatic Day & Night Themes (no manual toggle — follows visitor local clock).
  * Strict Floor §3.1: Every colour and font lives exclusively here.
  * Typography: Bodoni Moda (haute-couture optical Didone display) + Jost (warm geometric humanist).
  */
 
 :root {
-  /* Snow-white frosted alabaster & porcelain surfaces */
+  /* Day Mode: Snow-white frosted alabaster & porcelain surfaces */
   --color-bg: #FAF6F0;
   --color-surface: #F2EAE0;
   --color-surface-raised: #FDFBF7;
   --color-surface-hover: #EAE0D2;
   --color-backdrop: rgba(30, 14, 18, 0.72);
 
-  /* Ink on snow-white surfaces (WCAG AAA contrast verified) */
+  /* Physical cream-and-crimson holiday stationery tokens (constant across day & night) */
+  --color-paper: #FDFBF7;
+  --color-paper-fold: #F2EAE0;
+  --color-paper-ink: #1F1417;
+  --color-paper-muted: #5A4B4E;
+  --color-paper-subtle: #78676A;
+  --color-paper-crimson: #8E1726;
+  --color-paper-border: rgba(31, 20, 23, 0.14);
+  --color-paper-crimson-border: rgba(142, 23, 38, 0.24);
+
+  /* Ink on page ground (WCAG AAA contrast verified) */
   --color-fg: #1F1417;
   --color-fg-muted: #5A4B4E;
   --color-fg-subtle: #78676A;
+
+  /* Brand & hero headline tokens (high contrast in both day & night) */
+  --color-brand-accent: #8E1726;
+  --color-hero-title: #8E1726;
 
   /* Structural hairline borders & image outlines (§8) */
   --color-border: rgba(31, 20, 23, 0.11);
@@ -44,18 +59,27 @@
   --color-pine-deep: #12291E;
   --color-pine-light: #2E644A;
 
-  /* Rich incandescent fairy-light bulb palette */
+  /* Rich incandescent fairy-light bulb palette (lit + dark unlit glass shells) */
   --color-bulb-crimson: #E6223A;
   --color-bulb-crimson-core: #FFD5DA;
+  --color-bulb-crimson-off: #4E1820;
+
   --color-bulb-gold: #FFB627;
   --color-bulb-gold-core: #FFF5D1;
+  --color-bulb-gold-off: #5B431E;
+
   --color-bulb-snow: #FFE8A3;
   --color-bulb-snow-core: #FFFDF6;
+  --color-bulb-snow-off: #68635B;
+
   --color-bulb-pine: #1FA866;
   --color-bulb-pine-core: #D2FFE8;
+  --color-bulb-pine-off: #1B4230;
+
+  --color-bulb-unlit-rim: rgba(255, 255, 255, 0.24);
   --color-bulb-brass: #7B5A28;
 
-  /* Layered real atmospheric bloom glows (multi-stop box-shadow) */
+  /* Layered real atmospheric bloom glows */
   --glow-bulb-crimson:
     0 0 6px rgba(255, 185, 195, 0.95),
     0 0 16px rgba(230, 34, 58, 0.92),
@@ -77,10 +101,16 @@
     0 0 34px rgba(26, 138, 84, 0.62),
     0 6px 54px rgba(22, 118, 72, 0.38);
 
-  --aura-bulb-crimson: rgba(230, 34, 58, 0.34);
-  --aura-bulb-gold: rgba(255, 182, 39, 0.40);
-  --aura-bulb-snow: rgba(255, 214, 120, 0.36);
-  --aura-bulb-pine: rgba(31, 168, 102, 0.28);
+  --aura-bulb-crimson: rgba(230, 34, 58, 0.36);
+  --aura-bulb-gold: rgba(255, 182, 39, 0.42);
+  --aura-bulb-snow: rgba(255, 214, 120, 0.38);
+  --aura-bulb-pine: rgba(31, 168, 102, 0.3);
+
+  /* Subtle freezing & corner ice-crystal frost tokens */
+  --color-frost-crystal: rgba(146, 174, 200, 0.44);
+  --color-frost-crystal-fine: rgba(196, 218, 236, 0.62);
+  --color-frost-mist: rgba(214, 230, 245, 0.34);
+  --shadow-frost-viewport: inset 0 0 56px rgba(176, 204, 228, 0.24);
 
   /* Snow globe interior nocturnal sanctuary tones */
   --color-globe-sky: #162421;
@@ -169,6 +199,75 @@
 
   /* Touch & desktop hit targets (§13) */
   --hit-min: 44px;
+}
+
+/* Automatic Nocturnal Christmas Dark Mode (active 19:00 – 05:59 local time)
+ * Designed for dark (never inverted): midnight velvet burgundy ground, frosted snow-white type,
+ * luminous ruby crimson accents, brighter snowfall & frosted-glass ice crystals.
+ */
+:root[data-theme='night'] {
+  --color-bg: #140B0E;
+  --color-surface: #1E1115;
+  --color-surface-raised: #28161C;
+  --color-surface-hover: #351E26;
+  --color-backdrop: rgba(8, 4, 6, 0.82);
+
+  --color-fg: #FAF5EE;
+  --color-fg-muted: #D8C7CB;
+  --color-fg-subtle: #B59FA5;
+
+  --color-brand-accent: #F47A88;
+  --color-hero-title: #FAF5EE;
+
+  --color-border: rgba(250, 245, 238, 0.13);
+  --color-border-strong: rgba(250, 245, 238, 0.24);
+  --color-image-outline: oklch(1 0 0 / 0.12);
+
+  --color-primary: #A61B2E;
+  --color-primary-hover: #BC2136;
+  --color-primary-active: #8E1525;
+  --color-primary-deep: #78111F;
+  --color-primary-soft: rgba(244, 122, 136, 0.14);
+  --color-primary-border: rgba(244, 122, 136, 0.34);
+
+  /* Unlit glass bulbs look genuinely dark & glassy at night */
+  --color-bulb-crimson-off: #300D13;
+  --color-bulb-gold-off: #38270F;
+  --color-bulb-snow-off: #3A3632;
+  --color-bulb-pine-off: #102B1E;
+  --color-bulb-unlit-rim: rgba(255, 255, 255, 0.16);
+
+  /* Richer night aura bloom */
+  --aura-bulb-crimson: rgba(235, 42, 68, 0.48);
+  --aura-bulb-gold: rgba(255, 190, 52, 0.52);
+  --aura-bulb-snow: rgba(255, 224, 146, 0.46);
+  --aura-bulb-pine: rgba(34, 186, 114, 0.4);
+
+  /* Crisp moonlit winter frost filigree in corners */
+  --color-frost-crystal: rgba(192, 220, 245, 0.34);
+  --color-frost-crystal-fine: rgba(226, 242, 255, 0.5);
+  --color-frost-mist: rgba(168, 206, 240, 0.16);
+  --shadow-frost-viewport: inset 0 0 64px rgba(164, 204, 238, 0.16);
+
+  /* Luminous white & warm gold snow against nocturnal midnight ground */
+  --color-snow-frost: rgba(236, 244, 252, 0.88);
+  --color-snow-crimson: rgba(244, 122, 136, 0.55);
+  --color-snow-bright: rgba(255, 253, 248, 0.96);
+  --color-snow-gold: rgba(245, 196, 98, 0.82);
+  --color-snow-settled: #F8F5F0;
+  --color-snow-settled-outline: rgba(202, 222, 242, 0.46);
+  --color-snow-settled-shadow: rgba(0, 0, 0, 0.42);
+  --color-snow-settled-glint: rgba(255, 255, 255, 0.98);
+
+  --color-error: #F48590;
+  --color-error-surface: rgba(244, 133, 144, 0.12);
+  --color-success: #8ED4AE;
+  --color-success-surface: rgba(142, 212, 174, 0.12);
+
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.34);
+  --shadow-md: 0 8px 22px rgba(0, 0, 0, 0.42);
+  --shadow-lg: 0 18px 44px rgba(0, 0, 0, 0.54);
+  --shadow-crimson: 0 16px 40px rgba(0, 0, 0, 0.5);
 }
 
 @media (max-width: 767px) {

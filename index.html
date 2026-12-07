@@ -6,8 +6,15 @@
     <title>Maison Noël — Merry Christmas</title>
     <meta
       name="description"
-      content="A soft-luxury white and crimson Christmas website with glowing holiday lights, settling snowfall, an interactive snow globe, wish tree, carols, and wax-sealed holiday cards."
+      content="A soft-luxury white and crimson Christmas website with glowing holiday lights, subtle frost, settling snowfall, an interactive snow globe, wish tree, carols, and wax-sealed holiday cards."
     />
+    <script>
+      (function () {
+        var h = new Date().getHours();
+        var isNight = h >= 19 || h < 6;
+        document.documentElement.dataset.theme = isNight ? 'night' : 'day';
+      })();
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link

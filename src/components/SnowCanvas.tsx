@@ -316,29 +316,51 @@ export function SnowCanvas({ density, wind, warmth, gustTrigger }: SnowCanvasPro
     const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
     let reducedMotion = mediaQuery.matches;
 
-    const styles = getComputedStyle(document.documentElement);
-    const colors = {
-      frost: styles.getPropertyValue('--color-snow-frost').trim(),
-      crimson: styles.getPropertyValue('--color-snow-crimson').trim(),
-      bright: styles.getPropertyValue('--color-snow-bright').trim(),
-      gold: styles.getPropertyValue('--color-snow-gold').trim(),
-      settled: styles.getPropertyValue('--color-snow-settled').trim(),
-      settledOutline: styles.getPropertyValue('--color-snow-settled-outline').trim(),
-      settledShadow: styles.getPropertyValue('--color-snow-settled-shadow').trim(),
-      settledGlint: styles.getPropertyValue('--color-snow-settled-glint').trim(),
-    };
-
-    // Build pre-rendered sprite lookup table: sprites[kind][palette]
     const kinds: FlakeKind[] = ['dust', 'fluff', 'dendriteA', 'dendriteB', 'bokeh'];
     const palettes: FlakePalette[] = ['frost', 'bright', 'gold', 'crimson'];
-    const sprites = {} as Record<FlakeKind, Record<FlakePalette, HTMLCanvasElement>>;
+    let colors = {
+      frost: '',
+      crimson: '',
+      bright: '',
+      gold: '',
+      settled: '',
+      settledOutline: '',
+      settledShadow: '',
+      settledGlint: '',
+    };
+    let sprites = {} as Record<FlakeKind, Record<FlakePalette, HTMLCanvasElement>>;
 
-    for (const k of kinds) {
-      sprites[k] = {} as Record<FlakePalette, HTMLCanvasElement>;
-      for (const p of palettes) {
-        sprites[k][p] = buildFlakeSprite(k, colors[p], colors.settledOutline, colors.settledGlint);
+    const rebuildThemePalette = () => {
+      const styles = getComputedStyle(document.documentElement);
+      colors = {
+        frost: styles.getPropertyValue('--color-snow-frost').trim(),
+        crimson: styles.getPropertyValue('--color-snow-crimson').trim(),
+        bright: styles.getPropertyValue('--color-snow-bright').trim(),
+        gold: styles.getPropertyValue('--color-snow-gold').trim(),
+        settled: styles.getPropertyValue('--color-snow-settled').trim(),
+        settledOutline: styles.getPropertyValue('--color-snow-settled-outline').trim(),
+        settledShadow: styles.getPropertyValue('--color-snow-settled-shadow').trim(),
+        settledGlint: styles.getPropertyValue('--color-snow-settled-glint').trim(),
+      };
+      sprites = {} as Record<FlakeKind, Record<FlakePalette, HTMLCanvasElement>>;
+      for (const k of kinds) {
+        sprites[k] = {} as Record<FlakePalette, HTMLCanvasElement>;
+        for (const p of palettes) {
+          sprites[k][p] = buildFlakeSprite(k, colors[p], colors.settledOutline, colors.settledGlint);
+        }
       }
-    }
+    };
+
+    rebuildThemePalette();
+
+    const themeObserver = new MutationObserver(() => {
+      rebuildThemePalette();
+      if (reducedMotion) renderFrame(0, 0, false);
+    });
+    themeObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme'],
+    });
 
     const ledgeStates = new WeakMap<Element, LedgeState>();
     let cachedLedges: VisibleLedge[] = [];
@@ -724,6 +746,7 @@ export function SnowCanvas({ density, wind, warmth, gustTrigger }: SnowCanvasPro
 
     return () => {
       window.cancelAnimationFrame(rafId);
+      themeObserver.disconnect();
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onResize);
       window.removeEventListener('pointermove', onPointerMove);

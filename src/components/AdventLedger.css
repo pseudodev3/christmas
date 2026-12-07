@@ -123,7 +123,7 @@
 }
 
 .advent-door-today .advent-day-num {
-  color: var(--color-primary);
+  color: var(--color-brand-accent);
 }
 
 .advent-door-icon {
@@ -132,7 +132,7 @@
 }
 
 .advent-door-icon-open {
-  color: var(--color-primary);
+  color: var(--color-brand-accent);
   flex-shrink: 0;
 }
 
@@ -146,7 +146,7 @@
 }
 
 .advent-door-today .advent-door-meta {
-  color: var(--color-primary);
+  color: var(--color-brand-accent);
   font-weight: 500;
 }
 

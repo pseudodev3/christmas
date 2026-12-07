@@ -230,8 +230,8 @@
 .ornament-reading-card {
   padding: var(--space-6);
   border-radius: var(--radius-card);
-  background-color: var(--color-surface-raised);
-  color: var(--color-fg);
+  background-color: var(--color-paper);
+  color: var(--color-paper-ink);
   box-shadow: var(--shadow-lg);
 }
 
@@ -264,7 +264,7 @@
 .reading-author {
   font-size: var(--text-sm);
   font-weight: 500;
-  color: var(--color-primary);
+  color: var(--color-paper-crimson);
 }
 
 .ornament-reading-wish {
@@ -272,7 +272,7 @@
   font-family: var(--font-display);
   font-size: var(--text-xl);
   line-height: var(--leading-heading);
-  color: var(--color-fg);
+  color: var(--color-paper-ink);
 }
 
 .tree-form {

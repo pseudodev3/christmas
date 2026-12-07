@@ -16,7 +16,7 @@
   font-family: var(--font-display);
   font-size: var(--text-xl);
   line-height: 1;
-  color: var(--color-primary);
+  color: var(--color-brand-accent);
   min-height: var(--hit-min);
   display: inline-flex;
   align-items: center;
@@ -45,7 +45,7 @@
 }
 
 .navbar-link:hover {
-  color: var(--color-primary);
+  color: var(--color-brand-accent);
 }
 
 .navbar-controls {
