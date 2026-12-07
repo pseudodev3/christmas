@@ -24,6 +24,12 @@ import {
   switchMusicBoxCarol,
   type CarolId,
 } from './utils/musicBox';
+import {
+  playSnowGustWhoosh,
+  startSnowSound,
+  stopSnowSound,
+  updateSnowSound,
+} from './utils/winterSoundscape';
 
 const DENSITY_CYCLE: SnowDensity[] = ['gentle', 'flurry', 'still'];
 const OPENED_STORAGE_KEY = 'maison-noel-opened-days';
@@ -61,6 +67,7 @@ export function App() {
   const [gustTrigger, setGustTrigger] = useState(0);
   const [cascadePulse, setCascadePulse] = useState(0);
 
+  const [snowSoundOn, setSnowSoundOn] = useState(false);
   const [musicPlaying, setMusicPlaying] = useState(false);
   const [carol, setCarol] = useState<CarolId>('silent-night');
 
@@ -103,16 +110,40 @@ export function App() {
 
     return () => {
       stopMusicBox();
+      stopSnowSound();
       if (toastTimerRef.current) {
         window.clearTimeout(toastTimerRef.current);
       }
     };
   }, []);
 
+  useEffect(() => {
+    updateSnowSound(snowDensity, snowWind);
+  }, [snowDensity, snowWind]);
+
+  const fireGust = () => {
+    setGustTrigger((g) => g + 1);
+    playSnowGustWhoosh();
+  };
+
   const cycleSnow = () => {
     setSnowDensity((prev) => {
       const next = DENSITY_CYCLE[(DENSITY_CYCLE.indexOf(prev) + 1) % DENSITY_CYCLE.length];
-      if (next === 'flurry') setGustTrigger((g) => g + 1);
+      if (next === 'flurry') fireGust();
+      return next;
+    });
+  };
+
+  const toggleSnowSound = () => {
+    setSnowSoundOn((prev) => {
+      const next = !prev;
+      if (next) {
+        startSnowSound(snowDensity, snowWind);
+        notify('Soft winter snowfall ambience enabled.');
+      } else {
+        stopSnowSound();
+        notify('Snowfall ambience muted.');
+      }
       return next;
     });
   };
@@ -149,7 +180,7 @@ export function App() {
   };
 
   const handleShakeGlobe = () => {
-    setGustTrigger((g) => g + 1);
+    fireGust();
     if (snowDensity === 'still') setSnowDensity('gentle');
     if (musicPlaying) playFestiveArpeggio();
   };
@@ -157,13 +188,13 @@ export function App() {
   const handleStarClick = () => {
     setCascadePulse((p) => p + 1);
     setSnowDensity('flurry');
-    setGustTrigger((g) => g + 1);
+    fireGust();
     if (musicPlaying) playFestiveArpeggio();
-    notify('A fresh snow flurry drifts over the house.');
+    notify('Lights cascaded into a wave with a fresh snow flurry.');
   };
 
   const handleOrnamentHung = () => {
-    setGustTrigger((g) => g + 1);
+    fireGust();
     if (musicPlaying) playFestiveArpeggio();
     notify('Your glass ornament is now glowing on the Christmas tree.');
   };
@@ -205,14 +236,14 @@ export function App() {
       recipient: card.to,
       sender: card.from || 'you',
     });
-    setGustTrigger((g) => g + 1);
+    fireGust();
     if (musicPlaying) playFestiveArpeggio();
     notify('Your wax-sealed Christmas envelope is ready to share.');
   };
 
   const handleBreakSeal = () => {
     setEnvelopeClosed(false);
-    setGustTrigger((g) => g + 1);
+    fireGust();
     if (musicPlaying) playFestiveArpeggio();
   };
 
@@ -246,8 +277,10 @@ export function App() {
 
       <Navbar
         snowDensity={snowDensity}
+        snowSoundOn={snowSoundOn}
         musicPlaying={musicPlaying}
         onCycleSnow={cycleSnow}
+        onToggleSnowSound={toggleSnowSound}
         onToggleMusic={toggleMusic}
       />
 
@@ -279,13 +312,15 @@ export function App() {
           density={snowDensity}
           wind={snowWind}
           warmth={snowWarmth}
+          snowSoundOn={snowSoundOn}
           musicPlaying={musicPlaying}
           carol={carol}
           onDensityChange={setSnowDensity}
           onWindChange={setSnowWind}
           onWarmthChange={setSnowWarmth}
+          onToggleSnowSound={toggleSnowSound}
           onTriggerGust={() => {
-            setGustTrigger((g) => g + 1);
+            fireGust();
             if (musicPlaying) playFestiveArpeggio();
           }}
           onToggleMusic={toggleMusic}

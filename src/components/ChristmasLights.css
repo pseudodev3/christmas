@@ -1,24 +1,116 @@
-@keyframes bulbIncandescentGlow {
+/* Sequence 1: Warm Incandescent Shimmer */
+@keyframes seqShimmerGlass {
   0%,
   100% {
     opacity: 1;
     transform: scale(1);
   }
   50% {
-    opacity: 0.8;
+    opacity: 0.78;
     transform: scale(0.96);
   }
 }
 
-@keyframes auraBreathe {
+@keyframes seqShimmerAura {
   0%,
   100% {
-    opacity: 0.85;
-    transform: translate(-50%, -20%) scale(1);
+    opacity: 0.9;
+    transform: translate(-50%, -20%) scale(1.04);
   }
   50% {
-    opacity: 0.52;
+    opacity: 0.5;
+    transform: translate(-50%, -20%) scale(0.86);
+  }
+}
+
+/* Sequence 2: Luminous Velvet Wave Cascade */
+@keyframes seqWaveGlass {
+  0%,
+  100% {
+    opacity: 0.68;
+    transform: scale(0.95);
+  }
+  32% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+  65% {
+    opacity: 0.76;
+    transform: scale(0.98);
+  }
+}
+
+@keyframes seqWaveAura {
+  0%,
+  100% {
+    opacity: 0.42;
+    transform: translate(-50%, -20%) scale(0.82);
+  }
+  32% {
+    opacity: 1;
+    transform: translate(-50%, -20%) scale(1.24);
+  }
+  65% {
+    opacity: 0.5;
+    transform: translate(-50%, -20%) scale(0.92);
+  }
+}
+
+/* Sequence 3: Alternating Holiday Harmony */
+@keyframes seqHarmonyGlass {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+  50% {
+    opacity: 0.58;
+    transform: scale(0.94);
+  }
+}
+
+@keyframes seqHarmonyAura {
+  0%,
+  100% {
+    opacity: 0.98;
+    transform: translate(-50%, -20%) scale(1.16);
+  }
+  50% {
+    opacity: 0.34;
+    transform: translate(-50%, -20%) scale(0.76);
+  }
+}
+
+/* Sequence 4: Celebratory Festive Sparkle */
+@keyframes seqSparkleGlass {
+  0%,
+  100% {
+    opacity: 0.76;
+    transform: scale(0.97);
+  }
+  20% {
+    opacity: 1;
+    transform: scale(1.14);
+  }
+  42% {
+    opacity: 0.72;
+    transform: scale(0.96);
+  }
+}
+
+@keyframes seqSparkleAura {
+  0%,
+  100% {
+    opacity: 0.5;
     transform: translate(-50%, -20%) scale(0.88);
+  }
+  20% {
+    opacity: 1;
+    transform: translate(-50%, -20%) scale(1.28);
+  }
+  42% {
+    opacity: 0.44;
+    transform: translate(-50%, -20%) scale(0.84);
   }
 }
 
@@ -102,17 +194,15 @@
   animation: bulbGentleSway 760ms var(--ease-out);
 }
 
-/* Soft wide ambient halo cast behind each glass bulb */
 .light-aura {
   position: absolute;
   top: 16px;
   left: 50%;
-  width: 68px;
-  height: 68px;
+  width: 72px;
+  height: 72px;
   border-radius: var(--radius-pill);
   filter: blur(16px);
   pointer-events: none;
-  animation: auraBreathe 3.6s var(--ease-in-out) infinite;
 }
 
 .light-cap {
@@ -134,15 +224,42 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  animation: bulbIncandescentGlow 3.2s var(--ease-in-out) infinite;
 }
 
-/* Bright white-hot incandescent filament core inside the glass */
 .light-core {
   width: 5px;
   height: 9px;
   border-radius: var(--radius-pill);
   filter: blur(0.6px);
+}
+
+/* Automatic sequence bindings */
+.lights-seq-shimmer .light-glass {
+  animation: seqShimmerGlass 3.2s var(--ease-in-out) infinite;
+}
+.lights-seq-shimmer .light-aura {
+  animation: seqShimmerAura 3.2s var(--ease-in-out) infinite;
+}
+
+.lights-seq-wave .light-glass {
+  animation: seqWaveGlass 2.6s var(--ease-in-out) infinite;
+}
+.lights-seq-wave .light-aura {
+  animation: seqWaveAura 2.6s var(--ease-in-out) infinite;
+}
+
+.lights-seq-harmony .light-glass {
+  animation: seqHarmonyGlass 2.7s var(--ease-in-out) infinite;
+}
+.lights-seq-harmony .light-aura {
+  animation: seqHarmonyAura 2.7s var(--ease-in-out) infinite;
+}
+
+.lights-seq-sparkle .light-glass {
+  animation: seqSparkleGlass 1.85s var(--ease-in-out) infinite;
+}
+.lights-seq-sparkle .light-aura {
+  animation: seqSparkleAura 1.85s var(--ease-in-out) infinite;
 }
 
 .light-tone-crimson .light-glass {

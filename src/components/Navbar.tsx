@@ -1,11 +1,13 @@
-import { Music, Snowflake } from 'lucide-react';
+import { Music, Snowflake, Volume2, VolumeX } from 'lucide-react';
 import type { SnowDensity } from './SnowCanvas';
 import './Navbar.css';
 
 interface NavbarProps {
   snowDensity: SnowDensity;
+  snowSoundOn: boolean;
   musicPlaying: boolean;
   onCycleSnow: () => void;
+  onToggleSnowSound: () => void;
   onToggleMusic: () => void;
 }
 
@@ -17,8 +19,10 @@ const SNOW_LABELS: Record<SnowDensity, string> = {
 
 export function Navbar({
   snowDensity,
+  snowSoundOn,
   musicPlaying,
   onCycleSnow,
+  onToggleSnowSound,
   onToggleMusic,
 }: NavbarProps) {
   return (
@@ -48,6 +52,28 @@ export function Navbar({
             >
               <Snowflake size={15} strokeWidth={1.5} aria-hidden="true" />
               <span>{SNOW_LABELS[snowDensity]}</span>
+            </button>
+
+            <button
+              type="button"
+              className="btn-pill"
+              aria-pressed={snowSoundOn}
+              onClick={onToggleSnowSound}
+              aria-label={snowSoundOn ? 'Mute snowfall sound' : 'Listen to snowfall sound'}
+            >
+              <span className="icon-swap" aria-hidden="true">
+                <Volume2
+                  size={15}
+                  strokeWidth={1.5}
+                  className={`icon-layer ${snowSoundOn ? 'is-visible' : 'is-hidden'}`}
+                />
+                <VolumeX
+                  size={15}
+                  strokeWidth={1.5}
+                  className={`icon-layer ${snowSoundOn ? 'is-hidden' : 'is-visible'}`}
+                />
+              </span>
+              <span>{snowSoundOn ? 'Snow audio on' : 'Snow sound'}</span>
             </button>
 
             <button

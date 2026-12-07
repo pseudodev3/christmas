@@ -1,4 +1,4 @@
-import { Music, Pause, Play, Wind } from 'lucide-react';
+import { Music, Pause, Play, Volume2, VolumeX, Wind } from 'lucide-react';
 import { CAROL_LIST, type CarolId } from '../utils/musicBox';
 import type { SnowDensity, SnowWarmth, SnowWind } from './SnowCanvas';
 import './AtmosphereStudio.css';
@@ -7,11 +7,13 @@ interface AtmosphereStudioProps {
   density: SnowDensity;
   wind: SnowWind;
   warmth: SnowWarmth;
+  snowSoundOn: boolean;
   musicPlaying: boolean;
   carol: CarolId;
   onDensityChange: (next: SnowDensity) => void;
   onWindChange: (next: SnowWind) => void;
   onWarmthChange: (next: SnowWarmth) => void;
+  onToggleSnowSound: () => void;
   onTriggerGust: () => void;
   onToggleMusic: () => void;
   onCarolChange: (next: CarolId) => void;
@@ -21,11 +23,13 @@ export function AtmosphereStudio({
   density,
   wind,
   warmth,
+  snowSoundOn,
   musicPlaying,
   carol,
   onDensityChange,
   onWindChange,
   onWarmthChange,
+  onToggleSnowSound,
   onTriggerGust,
   onToggleMusic,
   onCarolChange,
@@ -36,10 +40,10 @@ export function AtmosphereStudio({
         <div className="atmosphere-panel" data-snow-ledge data-snow-max="12">
           <div className="atmosphere-head">
             <h2 id="atmosphere-heading" className="section-title">
-              Snowfall & holiday music box
+              Snowfall sound & holiday music box
             </h2>
             <p className="section-subtitle">
-              Shape the settling winter snowfall or listen to classic celesta carols.
+              Listen to soft winter wind through snow-heavy pines, shape the drift, or play celesta carols.
             </p>
           </div>
 
@@ -98,6 +102,30 @@ export function AtmosphereStudio({
                   Pure frost
                 </button>
               </div>
+            </div>
+
+            <div className="control-group">
+              <span className="control-label">Winter ambience</span>
+              <button
+                type="button"
+                className="btn-pill"
+                aria-pressed={snowSoundOn}
+                onClick={onToggleSnowSound}
+              >
+                <span className="icon-swap" aria-hidden="true">
+                  <Volume2
+                    size={15}
+                    strokeWidth={1.5}
+                    className={`icon-layer ${snowSoundOn ? 'is-visible' : 'is-hidden'}`}
+                  />
+                  <VolumeX
+                    size={15}
+                    strokeWidth={1.5}
+                    className={`icon-layer ${snowSoundOn ? 'is-hidden' : 'is-visible'}`}
+                  />
+                </span>
+                <span>{snowSoundOn ? 'Snowfall sound on' : 'Listen to snow'}</span>
+              </button>
             </div>
           </div>
 

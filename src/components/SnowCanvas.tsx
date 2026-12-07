@@ -12,21 +12,28 @@ interface SnowCanvasProps {
   gustTrigger: number;
 }
 
+type FlakeKind = 'dust' | 'fluff' | 'dendriteA' | 'dendriteB' | 'bokeh';
+type FlakePalette = 'frost' | 'bright' | 'gold' | 'crimson';
+
 interface Flake {
   x: number;
   y: number;
   prevY: number;
-  radius: number;
+  size: number;
   depth: number;
+  kind: FlakeKind;
+  palette: FlakePalette;
   speedY: number;
-  driftAmp: number;
-  driftPhase: number;
-  driftFreq: number;
+  flutterAmp: number;
+  flutterFreq1: number;
+  flutterFreq2: number;
+  phase1: number;
+  phase2: number;
   opacity: number;
-  palette: 'frost' | 'crimson' | 'gold' | 'bright';
-  crystalline: boolean;
   rotation: number;
   spin: number;
+  tumblePhase: number;
+  tumbleSpeed: number;
   vxBoost: number;
   vyBoost: number;
 }
@@ -49,34 +56,69 @@ interface VisibleLedge {
 const BUCKET_COUNT = 28;
 
 const COUNTS: Record<SnowDensity, number> = {
-  still: 38,
-  gentle: 96,
-  flurry: 190,
+  still: 42,
+  gentle: 112,
+  flurry: 215,
 };
 
 function createFlake(width: number, height: number, randomY: boolean): Flake {
-  const depth = 0.28 + Math.random() * 0.72;
-  const radius = depth < 0.5 ? 1.1 + Math.random() * 1.4 : 1.9 + Math.random() * 2.6;
-  const roll = Math.random();
-  const palette: Flake['palette'] =
-    roll < 0.54 ? 'frost' : roll < 0.78 ? 'bright' : roll < 0.9 ? 'gold' : 'crimson';
-  const y = randomY ? Math.random() * height : -14 - Math.random() * 44;
+  const layerRoll = Math.random();
+  let depth: number;
+  let kind: FlakeKind;
+  let size: number;
+  let opacity: number;
+
+  if (layerRoll < 0.34) {
+    // Far diamond dust
+    depth = 0.22 + Math.random() * 0.22;
+    kind = 'dust';
+    size = 3 + Math.random() * 3.2;
+    opacity = 0.34 + Math.random() * 0.28;
+  } else if (layerRoll < 0.66) {
+    // Mid feathery snow fluff
+    depth = 0.45 + Math.random() * 0.28;
+    kind = 'fluff';
+    size = 6.5 + Math.random() * 5.5;
+    opacity = 0.56 + Math.random() * 0.32;
+  } else if (layerRoll < 0.92) {
+    // Near intricate 6-branch dendritic crystal snowflakes
+    depth = 0.72 + Math.random() * 0.24;
+    kind = Math.random() < 0.5 ? 'dendriteA' : 'dendriteB';
+    size = 12 + Math.random() * 10;
+    opacity = 0.68 + Math.random() * 0.28;
+  } else {
+    // Ultra-near soft bokeh out-of-focus camera snowflakes
+    depth = 0.96 + Math.random() * 0.24;
+    kind = 'bokeh';
+    size = 20 + Math.random() * 16;
+    opacity = 0.2 + Math.random() * 0.16;
+  }
+
+  const palRoll = Math.random();
+  const palette: FlakePalette =
+    palRoll < 0.52 ? 'frost' : palRoll < 0.8 ? 'bright' : palRoll < 0.92 ? 'gold' : 'crimson';
+
+  const y = randomY ? Math.random() * height : -size - Math.random() * 48;
 
   return {
     x: Math.random() * width,
     y,
     prevY: y,
-    radius,
+    size,
     depth,
-    speedY: (18 + Math.random() * 28) * depth,
-    driftAmp: (9 + Math.random() * 18) * depth,
-    driftPhase: Math.random() * Math.PI * 2,
-    driftFreq: 0.4 + Math.random() * 0.65,
-    opacity: 0.3 + depth * 0.62,
+    kind,
     palette,
-    crystalline: depth > 0.74 && Math.random() < 0.4,
-    rotation: Math.random() * Math.PI,
-    spin: (Math.random() - 0.5) * 0.55,
+    speedY: (16 + Math.random() * 24) * (0.45 + depth * 0.95),
+    flutterAmp: (12 + Math.random() * 24) * (0.5 + depth * 0.65),
+    flutterFreq1: 0.45 + Math.random() * 0.55,
+    flutterFreq2: 1.05 + Math.random() * 0.85,
+    phase1: Math.random() * Math.PI * 2,
+    phase2: Math.random() * Math.PI * 2,
+    opacity,
+    rotation: Math.random() * Math.PI * 2,
+    spin: (Math.random() - 0.5) * 0.85,
+    tumblePhase: Math.random() * Math.PI * 2,
+    tumbleSpeed: 0.6 + Math.random() * 1.1,
     vxBoost: 0,
     vyBoost: 0,
   };
@@ -93,7 +135,6 @@ function createLedgeState(el: Element): LedgeState {
   const buckets = new Float32Array(BUCKET_COUNT);
   const seed = Math.random() * Math.PI * 2;
 
-  // Natural initial soft dusting so snow pillows are immediately visible and grow organically
   for (let i = 0; i < BUCKET_COUNT; i += 1) {
     const env = edgeEnvelope(i, BUCKET_COUNT);
     const undulation = 0.78 + 0.22 * Math.sin(i * 0.45 + seed);
@@ -107,11 +148,152 @@ function createLedgeState(el: Element): LedgeState {
   };
 }
 
+/* Pre-render crisp snowflake sprites onto tiny offscreen canvases for locked 60fps */
+function buildFlakeSprite(
+  kind: FlakeKind,
+  primaryColor: string,
+  outlineColor: string,
+  coreColor: string
+): HTMLCanvasElement {
+  const dim = 64;
+  const half = dim / 2;
+  const off = document.createElement('canvas');
+  off.width = dim;
+  off.height = dim;
+  const c = off.getContext('2d');
+  if (!c) return off;
+
+  c.translate(half, half);
+
+  if (kind === 'dust') {
+    c.fillStyle = primaryColor;
+    c.beginPath();
+    c.arc(0, 0, 12, 0, Math.PI * 2);
+    c.fill();
+    c.fillStyle = coreColor;
+    c.beginPath();
+    c.arc(0, 0, 5.5, 0, Math.PI * 2);
+    c.fill();
+    return off;
+  }
+
+  if (kind === 'fluff') {
+    // Soft outer feathery aura + dimensional frosted body + bright core
+    c.globalAlpha = 0.32;
+    c.fillStyle = outlineColor;
+    c.beginPath();
+    c.arc(0, 0, 22, 0, Math.PI * 2);
+    c.fill();
+
+    c.globalAlpha = 0.92;
+    c.fillStyle = primaryColor;
+    c.beginPath();
+    c.arc(0, 0, 15, 0, Math.PI * 2);
+    c.fill();
+
+    c.globalAlpha = 1;
+    c.fillStyle = coreColor;
+    c.beginPath();
+    c.arc(-2.5, -2.5, 7, 0, Math.PI * 2);
+    c.fill();
+    return off;
+  }
+
+  if (kind === 'bokeh') {
+    // Concentric translucent bokeh rings simulating shallow lens depth of field
+    c.fillStyle = primaryColor;
+    c.globalAlpha = 0.24;
+    c.beginPath();
+    c.arc(0, 0, 28, 0, Math.PI * 2);
+    c.fill();
+
+    c.globalAlpha = 0.36;
+    c.beginPath();
+    c.arc(0, 0, 20, 0, Math.PI * 2);
+    c.fill();
+
+    c.globalAlpha = 0.55;
+    c.fillStyle = coreColor;
+    c.beginPath();
+    c.arc(0, 0, 11, 0, Math.PI * 2);
+    c.fill();
+    return off;
+  }
+
+  // Intricate 6-branch dendritic snow crystal (Variant A & Variant B)
+  const armLen = 25;
+  c.strokeStyle = primaryColor;
+  c.lineCap = 'round';
+  c.lineJoin = 'round';
+
+  // Soft shadow halo behind crystal for visibility on snow-white ground
+  c.save();
+  c.shadowColor = outlineColor;
+  c.shadowBlur = 4;
+
+  for (let i = 0; i < 6; i += 1) {
+    c.save();
+    c.rotate((i * Math.PI) / 3);
+
+    // Main crystal spine
+    c.lineWidth = kind === 'dendriteA' ? 2.4 : 2.0;
+    c.beginPath();
+    c.moveTo(0, 0);
+    c.lineTo(0, -armLen);
+    c.stroke();
+
+    // Primary side dendrites
+    c.lineWidth = 1.75;
+    const b1 = kind === 'dendriteA' ? 11 : 9;
+    const b2 = kind === 'dendriteA' ? 18 : 16;
+    const len1 = kind === 'dendriteA' ? 7.5 : 8.5;
+    const len2 = kind === 'dendriteA' ? 5.2 : 6;
+
+    c.beginPath();
+    c.moveTo(0, -b1);
+    c.lineTo(-len1, -b1 - len1 * 0.72);
+    c.moveTo(0, -b1);
+    c.lineTo(len1, -b1 - len1 * 0.72);
+
+    c.moveTo(0, -b2);
+    c.lineTo(-len2, -b2 - len2 * 0.72);
+    c.moveTo(0, -b2);
+    c.lineTo(len2, -b2 - len2 * 0.72);
+    c.stroke();
+
+    if (kind === 'dendriteB') {
+      // Delicate diamond tip plate
+      c.fillStyle = coreColor;
+      c.beginPath();
+      c.arc(0, -armLen, 2.2, 0, Math.PI * 2);
+      c.fill();
+    }
+
+    c.restore();
+  }
+
+  // Hexagonal crystal nucleus
+  c.fillStyle = coreColor;
+  c.beginPath();
+  for (let i = 0; i < 6; i += 1) {
+    const a = (i * Math.PI) / 3;
+    const hx = Math.cos(a) * 4.5;
+    const hy = Math.sin(a) * 4.5;
+    if (i === 0) c.moveTo(hx, hy);
+    else c.lineTo(hx, hy);
+  }
+  c.closePath();
+  c.fill();
+  c.restore();
+
+  return off;
+}
+
 export function SnowCanvas({ density, wind, warmth, gustTrigger }: SnowCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const gustRef = useRef(0);
   const gustPuffPendingRef = useRef(false);
-  const pointerXRef = useRef(0);
+  const pointerRef = useRef({ x: -999, y: -999, vx: 0, vy: 0, normX: 0 });
   const configRef = useRef({ density, wind, warmth });
 
   useEffect(() => {
@@ -120,7 +302,7 @@ export function SnowCanvas({ density, wind, warmth, gustTrigger }: SnowCanvasPro
 
   useEffect(() => {
     if (gustTrigger > 0) {
-      gustRef.current = 1.15;
+      gustRef.current = 1.2;
       gustPuffPendingRef.current = true;
     }
   }, [gustTrigger]);
@@ -146,6 +328,18 @@ export function SnowCanvas({ density, wind, warmth, gustTrigger }: SnowCanvasPro
       settledGlint: styles.getPropertyValue('--color-snow-settled-glint').trim(),
     };
 
+    // Build pre-rendered sprite lookup table: sprites[kind][palette]
+    const kinds: FlakeKind[] = ['dust', 'fluff', 'dendriteA', 'dendriteB', 'bokeh'];
+    const palettes: FlakePalette[] = ['frost', 'bright', 'gold', 'crimson'];
+    const sprites = {} as Record<FlakeKind, Record<FlakePalette, HTMLCanvasElement>>;
+
+    for (const k of kinds) {
+      sprites[k] = {} as Record<FlakePalette, HTMLCanvasElement>;
+      for (const p of palettes) {
+        sprites[k][p] = buildFlakeSprite(k, colors[p], colors.settledOutline, colors.settledGlint);
+      }
+    }
+
     const ledgeStates = new WeakMap<Element, LedgeState>();
     let cachedLedges: VisibleLedge[] = [];
 
@@ -167,7 +361,6 @@ export function SnowCanvas({ density, wind, warmth, gustTrigger }: SnowCanvasPro
       const next: VisibleLedge[] = [];
       nodes.forEach((el) => {
         const rect = el.getBoundingClientRect();
-        // Skip hidden, tiny, or off-viewport elements (and keep clear of top Christmas lights)
         if (
           rect.width < 44 ||
           rect.height < 20 ||
@@ -225,10 +418,10 @@ export function SnowCanvas({ density, wind, warmth, gustTrigger }: SnowCanvasPro
       b[BUCKET_COUNT - 1] = 0;
     };
 
-    const depositSnow = (ledge: VisibleLedge, impactX: number, radius: number) => {
+    const depositSnow = (ledge: VisibleLedge, impactX: number, flakeSize: number) => {
       const norm = (impactX - ledge.left) / ledge.width;
       const idx = Math.max(1, Math.min(BUCKET_COUNT - 2, Math.round(norm * (BUCKET_COUNT - 1))));
-      const amount = 0.55 + radius * 0.26;
+      const amount = 0.55 + Math.min(flakeSize, 16) * 0.08;
       const { buckets, maxHeight } = ledge.state;
 
       for (let offset = -2; offset <= 2; offset += 1) {
@@ -248,15 +441,13 @@ export function SnowCanvas({ density, wind, warmth, gustTrigger }: SnowCanvasPro
         for (let i = 1; i < BUCKET_COUNT - 1; i += 1) {
           buckets[i] *= 0.68;
         }
-        // Release loose snowflakes flying off the snowy top edge
-        for (let s = 0; s < 3 && spawned < 24; s += 1) {
-          const targetIdx = spawned % flakes.length;
-          const f = flakes[targetIdx];
+        for (let s = 0; s < 3 && spawned < 28; s += 1) {
+          const f = flakes[spawned % flakes.length];
           f.x = ledge.left + Math.random() * ledge.width;
           f.y = ledge.top - 4 - Math.random() * 6;
           f.prevY = f.y;
-          f.vxBoost = 70 + Math.random() * 110;
-          f.vyBoost = -(35 + Math.random() * 55);
+          f.vxBoost = 75 + Math.random() * 115;
+          f.vyBoost = -(38 + Math.random() * 58);
           spawned += 1;
         }
       }
@@ -268,7 +459,6 @@ export function SnowCanvas({ density, wind, warmth, gustTrigger }: SnowCanvasPro
         const stepX = ledge.width / (BUCKET_COUNT - 1);
         const baseY = ledge.top + 1.5;
 
-        // Check if any snow exists on this ledge
         let peak = 0;
         for (let i = 1; i < BUCKET_COUNT - 1; i += 1) {
           if (buckets[i] > peak) peak = buckets[i];
@@ -279,7 +469,6 @@ export function SnowCanvas({ density, wind, warmth, gustTrigger }: SnowCanvasPro
         ctx.beginPath();
         ctx.moveTo(ledge.left, baseY);
 
-        // Smooth quadratic upper snow drift curve
         for (let i = 0; i < BUCKET_COUNT - 1; i += 1) {
           const x0 = ledge.left + i * stepX;
           const y0 = baseY - buckets[i];
@@ -291,7 +480,6 @@ export function SnowCanvas({ density, wind, warmth, gustTrigger }: SnowCanvasPro
         }
         ctx.lineTo(ledge.right, baseY);
 
-        // Gentle scalloped lower snow lip gripping the top edge of the element
         for (let i = BUCKET_COUNT - 1; i >= 0; i -= 1) {
           const x = ledge.left + i * stepX;
           const env = edgeEnvelope(i, BUCKET_COUNT);
@@ -300,14 +488,12 @@ export function SnowCanvas({ density, wind, warmth, gustTrigger }: SnowCanvasPro
         }
         ctx.closePath();
 
-        // Soft shadow + luminous frosted snow fill
         ctx.shadowColor = colors.settledShadow;
         ctx.shadowBlur = 5;
         ctx.shadowOffsetY = 2;
         ctx.fillStyle = colors.settled;
         ctx.fill();
 
-        // Crisp subtle icy rim so snow pillows pop on snow-white surfaces too
         ctx.shadowColor = 'transparent';
         ctx.shadowBlur = 0;
         ctx.shadowOffsetY = 0;
@@ -315,7 +501,6 @@ export function SnowCanvas({ density, wind, warmth, gustTrigger }: SnowCanvasPro
         ctx.lineWidth = 0.9;
         ctx.stroke();
 
-        // Sunlit highlight glint along top ridge
         ctx.beginPath();
         for (let i = 3; i < BUCKET_COUNT - 4; i += 2) {
           if (buckets[i] < 2.2) continue;
@@ -333,30 +518,11 @@ export function SnowCanvas({ density, wind, warmth, gustTrigger }: SnowCanvasPro
       }
     };
 
-    const drawCrystal = (flake: Flake) => {
-      ctx.save();
-      ctx.translate(flake.x, flake.y);
-      ctx.rotate(flake.rotation);
-      ctx.lineWidth = 0.95;
-      const arm = flake.radius * 2.1;
-      ctx.beginPath();
-      for (let i = 0; i < 3; i += 1) {
-        const angle = (i * Math.PI) / 3;
-        const dx = Math.cos(angle) * arm;
-        const dy = Math.sin(angle) * arm;
-        ctx.moveTo(-dx, -dy);
-        ctx.lineTo(dx, dy);
-      }
-      ctx.stroke();
-      ctx.restore();
-    };
-
     let frameCounter = 0;
 
     const renderFrame = (dt: number, elapsed: number, animate: boolean) => {
       syncCount();
       frameCounter += 1;
-      // Keep ledge positions crisp against layout/DOM transitions without per-frame overhead
       if (frameCounter % 6 === 0) {
         refreshLedges();
       }
@@ -367,36 +533,74 @@ export function SnowCanvas({ density, wind, warmth, gustTrigger }: SnowCanvasPro
       }
 
       ctx.clearRect(0, 0, width, height);
-
-      // Draw settled snow pillows resting on elements first
       drawSettledSnow();
 
       const { density: curDensity, wind: curWind, warmth: curWarmth } = configRef.current;
-      const densitySpeed = curDensity === 'still' ? 0 : curDensity === 'flurry' ? 1.65 : 1;
-      const baseWind = curWind === 'breeze' ? 32 : 8;
+      const densitySpeed = curDensity === 'still' ? 0 : curDensity === 'flurry' ? 1.55 : 1;
+      const baseWind = curWind === 'breeze' ? 34 : 7;
 
       if (animate && gustRef.current > 0.005) {
-        gustRef.current = Math.max(0, gustRef.current - dt * 0.52);
+        gustRef.current = Math.max(0, gustRef.current - dt * 0.5);
       }
 
-      const gustForce = gustRef.current * 165;
-      const pointerWind = pointerXRef.current * 22;
+      // Gently decay pointer velocity wake
+      pointerRef.current.vx *= 0.88;
+      pointerRef.current.vy *= 0.88;
+
+      const gustForce = gustRef.current * 175;
+      const pointerBreeze = pointerRef.current.normX * 20;
+      const px = pointerRef.current.x;
+      const py = pointerRef.current.y;
+      const pvx = pointerRef.current.vx;
+      const pvy = pointerRef.current.vy;
 
       for (let i = 0; i < flakes.length; i += 1) {
         const f = flakes[i];
 
         if (animate && densitySpeed > 0) {
           f.prevY = f.y;
-          const sway = Math.sin(elapsed * f.driftFreq + f.driftPhase) * f.driftAmp * dt;
-          f.x += ((baseWind + pointerWind + gustForce) * f.depth + f.vxBoost) * dt + sway;
-          f.y += (f.speedY * densitySpeed + gustForce * 0.12 * f.depth + f.vyBoost) * dt;
-          f.rotation += f.spin * dt;
-          f.vxBoost *= 0.94;
-          f.vyBoost *= 0.93;
 
-          // Check physical landing against visible snow ledges
+          // Spatial wind-field ribbon wave (coherent billowing gusts across viewport)
+          const fieldWave =
+            Math.sin(f.y * 0.0045 - elapsed * 0.72) *
+            Math.cos(f.x * 0.0022 + elapsed * 0.38) *
+            22;
+
+          // Dual-harmonic aerodynamic leaf flutter
+          const flutter =
+            (Math.sin(elapsed * f.flutterFreq1 + f.phase1) +
+              0.42 * Math.sin(elapsed * f.flutterFreq2 + f.phase2)) *
+            f.flutterAmp;
+
+          // Subtle aerodynamic pointer wake within 115px
+          const dx = f.x - px;
+          const dy = f.y - py;
+          const distSq = dx * dx + dy * dy;
+          if (distSq > 4 && distSq < 13225) {
+            const dist = Math.sqrt(distSq);
+            const influence = (1 - dist / 115) * f.depth;
+            f.vxBoost += (pvx * 0.24 + (dx / dist) * 14) * influence * dt * 8;
+            f.vyBoost += (pvy * 0.16 + (dy / dist) * 8) * influence * dt * 8;
+          }
+
+          f.x +=
+            ((baseWind + pointerBreeze + fieldWave + gustForce) * f.depth + flutter + f.vxBoost) *
+            dt;
+          f.y +=
+            (f.speedY * densitySpeed +
+              Math.cos(elapsed * f.flutterFreq1 + f.phase1) * 5 * f.depth +
+              gustForce * 0.11 * f.depth +
+              f.vyBoost) *
+            dt;
+
+          f.rotation += (f.spin + gustForce * 0.004) * dt;
+          f.tumblePhase += f.tumbleSpeed * dt;
+          f.vxBoost *= 0.93;
+          f.vyBoost *= 0.92;
+
+          // Physical landing on website snow ledges (skip bokeh foreground puffs)
           let landed = false;
-          if (f.vyBoost >= -6 && f.y > 64) {
+          if (f.kind !== 'bokeh' && f.vyBoost >= -6 && f.y > 64) {
             for (let l = 0; l < cachedLedges.length; l += 1) {
               const ledge = cachedLedges[l];
               if (
@@ -405,8 +609,8 @@ export function SnowCanvas({ density, wind, warmth, gustTrigger }: SnowCanvasPro
                 f.x >= ledge.left &&
                 f.x <= ledge.right
               ) {
-                if (Math.random() < 0.62) {
-                  depositSnow(ledge, f.x, f.radius);
+                if (Math.random() < 0.58) {
+                  depositSnow(ledge, f.x, f.size);
                   flakes[i] = createFlake(width, height, false);
                   landed = true;
                   break;
@@ -416,30 +620,39 @@ export function SnowCanvas({ density, wind, warmth, gustTrigger }: SnowCanvasPro
           }
           if (landed) continue;
 
-          if (f.y > height + 18) {
+          if (f.y > height + f.size + 10) {
             flakes[i] = createFlake(width, height, false);
             continue;
           }
-          if (f.x > width + 22) f.x = -18;
-          if (f.x < -22) f.x = width + 18;
+          if (f.x > width + f.size + 18) f.x = -f.size - 12;
+          if (f.x < -f.size - 18) f.x = width + f.size + 12;
         }
 
-        const colorKey =
+        const pal: FlakePalette =
           curWarmth === 'frost' && (f.palette === 'crimson' || f.palette === 'gold')
             ? 'frost'
             : f.palette;
 
-        ctx.globalAlpha = f.opacity;
-        ctx.fillStyle = colors[colorKey];
-        ctx.strokeStyle = colors[colorKey];
+        const sprite = sprites[f.kind][pal];
+        const shimmer =
+          animate && (f.kind === 'dendriteA' || f.kind === 'dendriteB')
+            ? 0.8 + 0.2 * Math.sin(elapsed * 2.4 + f.phase2)
+            : 1;
 
-        if (f.crystalline) {
-          drawCrystal(f);
-        } else {
-          ctx.beginPath();
-          ctx.arc(f.x, f.y, f.radius, 0, Math.PI * 2);
-          ctx.fill();
+        ctx.save();
+        ctx.globalAlpha = f.opacity * shimmer;
+        ctx.translate(f.x, f.y);
+
+        if (f.kind === 'dendriteA' || f.kind === 'dendriteB') {
+          ctx.rotate(f.rotation);
+          // Subtle 3D tumbling foreshortening as crystal flutters through air
+          const tiltScale = 0.68 + 0.32 * Math.abs(Math.cos(f.tumblePhase));
+          ctx.scale(1, tiltScale);
         }
+
+        const half = f.size / 2;
+        ctx.drawImage(sprite, -half, -half, f.size, f.size);
+        ctx.restore();
       }
       ctx.globalAlpha = 1;
     };
@@ -473,7 +686,16 @@ export function SnowCanvas({ density, wind, warmth, gustTrigger }: SnowCanvasPro
     };
 
     const onPointerMove = (e: PointerEvent) => {
-      pointerXRef.current = (e.clientX / Math.max(width, 1) - 0.5) * 2;
+      const prev = pointerRef.current;
+      const vx = prev.x > -500 ? Math.max(-180, Math.min(180, (e.clientX - prev.x) * 3.2)) : 0;
+      const vy = prev.y > -500 ? Math.max(-180, Math.min(180, (e.clientY - prev.y) * 3.2)) : 0;
+      pointerRef.current = {
+        x: e.clientX,
+        y: e.clientY,
+        vx,
+        vy,
+        normX: (e.clientX / Math.max(width, 1) - 0.5) * 2,
+      };
     };
 
     const onVisibilityChange = () => {

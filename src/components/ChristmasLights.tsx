@@ -1,6 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { playBellNote } from '../utils/musicBox';
 import './ChristmasLights.css';
+
+type LightSequence = 'shimmer' | 'wave' | 'harmony' | 'sparkle';
+
+const SEQUENCE_ORDER: LightSequence[] = ['shimmer', 'wave', 'harmony', 'sparkle'];
+const SEQUENCE_DURATION_MS = 9500;
 
 interface ChristmasLightsProps {
   chimeOnBrush: boolean;
@@ -12,8 +17,9 @@ interface BulbSpec {
   xPercent: number;
   dropPx: number;
   tone: 'crimson' | 'gold' | 'snow' | 'pine';
-  durationSec: number;
-  delayMs: number;
+  shimmerDur: number;
+  shimmerDelay: number;
+  sparkleDelay: number;
 }
 
 const BULB_TONES: BulbSpec['tone'][] = [
@@ -38,13 +44,32 @@ const BULBS: BulbSpec[] = Array.from({ length: 21 }, (_, i) => {
     xPercent,
     dropPx,
     tone: BULB_TONES[i % BULB_TONES.length],
-    durationSec: 2.9 + (i % 5) * 0.45,
-    delayMs: (i * 190) % 1900,
+    shimmerDur: 2.8 + (i % 5) * 0.45,
+    shimmerDelay: (i * 210) % 2100,
+    sparkleDelay: ((i * 7) % 21) * 130,
   };
 });
 
 export function ChristmasLights({ chimeOnBrush, cascadePulse }: ChristmasLightsProps) {
+  const [seqIndex, setSeqIndex] = useState(0);
   const [swayingIds, setSwayingIds] = useState<number[]>([]);
+
+  // Automatically cycle through curated festive light sequences
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setSeqIndex((prev) => (prev + 1) % SEQUENCE_ORDER.length);
+    }, SEQUENCE_DURATION_MS);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  // Clicking the Wish Tree star jumps immediately into the golden wave cascade
+  useEffect(() => {
+    if (cascadePulse > 0) {
+      setSeqIndex(1);
+    }
+  }, [cascadePulse]);
+
+  const sequence = SEQUENCE_ORDER[seqIndex];
 
   const nudgeBulb = (id: number) => {
     setSwayingIds((prev) => (prev.includes(id) ? prev : [...prev, id]));
@@ -58,8 +83,7 @@ export function ChristmasLights({ chimeOnBrush, cascadePulse }: ChristmasLightsP
 
   return (
     <div
-      className={`lights-strand ${cascadePulse > 0 ? 'lights-cascade-boost' : ''}`}
-      data-cascade={cascadePulse}
+      className={`lights-strand lights-seq-${sequence}`}
       aria-hidden="true"
     >
       <svg
@@ -67,7 +91,6 @@ export function ChristmasLights({ chimeOnBrush, cascadePulse }: ChristmasLightsP
         viewBox="0 0 1200 64"
         preserveAspectRatio="none"
       >
-        {/* Dark spruce braided cord */}
         <path
           d="M 0 10 Q 200 50 400 10 Q 600 50 800 10 Q 1000 50 1200 10"
           className="lights-wire-shadow"
@@ -85,6 +108,27 @@ export function ChristmasLights({ chimeOnBrush, cascadePulse }: ChristmasLightsP
       <div className="lights-bulb-layer">
         {BULBS.map((bulb) => {
           const isSwaying = swayingIds.includes(bulb.id);
+          const isEven = bulb.id % 2 === 0;
+
+          const delayMs =
+            sequence === 'wave'
+              ? bulb.id * 115
+              : sequence === 'harmony'
+                ? isEven
+                  ? 0
+                  : 1350
+                : sequence === 'sparkle'
+                  ? bulb.sparkleDelay
+                  : bulb.shimmerDelay;
+
+          const durationSec =
+            sequence === 'wave'
+              ? 2.6
+              : sequence === 'harmony'
+                ? 2.7
+                : sequence === 'sparkle'
+                  ? 1.85
+                  : bulb.shimmerDur;
 
           return (
             <span
@@ -103,13 +147,19 @@ export function ChristmasLights({ chimeOnBrush, cascadePulse }: ChristmasLightsP
               onPointerEnter={() => nudgeBulb(bulb.id)}
               onClick={() => nudgeBulb(bulb.id)}
             >
-              <span className="light-aura" />
+              <span
+                className="light-aura"
+                style={{
+                  animationDuration: `${durationSec}s`,
+                  animationDelay: `${delayMs}ms`,
+                }}
+              />
               <span className="light-cap" />
               <span
                 className="light-glass"
                 style={{
-                  animationDuration: `${bulb.durationSec}s`,
-                  animationDelay: `${bulb.delayMs}ms`,
+                  animationDuration: `${durationSec}s`,
+                  animationDelay: `${delayMs}ms`,
                 }}
               >
                 <span className="light-core" />
