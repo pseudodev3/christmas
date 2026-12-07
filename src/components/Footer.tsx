@@ -1,6 +1,7 @@
+import { memo } from 'react';
 import './Footer.css';
 
-export function Footer() {
+export const Footer = memo(function Footer() {
   return (
     <footer className="site-footer">
       <div className="container footer-inner">
@@ -30,4 +31,4 @@ export function Footer() {
       </div>
     </footer>
   );
-}
+});

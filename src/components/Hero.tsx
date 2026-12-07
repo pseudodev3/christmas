@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { memo, useEffect, useState } from 'react';
 import { Gift } from 'lucide-react';
 import { SnowGlobe } from './SnowGlobe';
 import './Hero.css';
@@ -45,12 +45,8 @@ function getChristmasCountdown(now: Date): CountdownParts {
   };
 }
 
-export function Hero({
-  onPrimaryAction,
-  onTreeAction,
-  onShakeGlobe,
-  sharedCardNotice,
-}: HeroProps) {
+/* Isolated 1s timer component so Hero and SnowGlobe never re-render every second */
+const ChristmasCountdown = memo(function ChristmasCountdown() {
   const [countdown, setCountdown] = useState<CountdownParts>(() =>
     getChristmasCountdown(new Date())
   );
@@ -62,6 +58,41 @@ export function Hero({
     return () => window.clearInterval(id);
   }, []);
 
+  return (
+    <div className="hero-countdown" aria-live="off">
+      <span className="sr-only">Countdown to Christmas Day</span>
+      {countdown.arrived ? (
+        <p className="hero-countdown-arrived">Merry Christmas to all</p>
+      ) : (
+        <dl className="countdown-list tabular">
+          <div className="countdown-unit">
+            <dt>Days</dt>
+            <dd>{countdown.days}</dd>
+          </div>
+          <div className="countdown-unit">
+            <dt>Hours</dt>
+            <dd>{countdown.hours}</dd>
+          </div>
+          <div className="countdown-unit">
+            <dt>Minutes</dt>
+            <dd>{countdown.minutes}</dd>
+          </div>
+          <div className="countdown-unit">
+            <dt>Seconds</dt>
+            <dd>{countdown.seconds}</dd>
+          </div>
+        </dl>
+      )}
+    </div>
+  );
+});
+
+export const Hero = memo(function Hero({
+  onPrimaryAction,
+  onTreeAction,
+  onShakeGlobe,
+  sharedCardNotice,
+}: HeroProps) {
   return (
     <section className="hero" aria-labelledby="hero-heading">
       <div className="container hero-grid">
@@ -105,31 +136,7 @@ export function Hero({
             </button>
           </div>
 
-          <div className="hero-countdown" aria-live="off">
-            <span className="sr-only">Countdown to Christmas Day</span>
-            {countdown.arrived ? (
-              <p className="hero-countdown-arrived">Merry Christmas to all</p>
-            ) : (
-              <dl className="countdown-list tabular">
-                <div className="countdown-unit">
-                  <dt>Days</dt>
-                  <dd>{countdown.days}</dd>
-                </div>
-                <div className="countdown-unit">
-                  <dt>Hours</dt>
-                  <dd>{countdown.hours}</dd>
-                </div>
-                <div className="countdown-unit">
-                  <dt>Minutes</dt>
-                  <dd>{countdown.minutes}</dd>
-                </div>
-                <div className="countdown-unit">
-                  <dt>Seconds</dt>
-                  <dd>{countdown.seconds}</dd>
-                </div>
-              </dl>
-            )}
-          </div>
+          <ChristmasCountdown />
         </div>
 
         <div className="hero-media">
@@ -138,4 +145,4 @@ export function Hero({
       </div>
     </section>
   );
-}
+});

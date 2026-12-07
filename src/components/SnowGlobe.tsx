@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 import { Snowflake } from 'lucide-react';
 import './SnowGlobe.css';
 
@@ -33,7 +33,8 @@ const TREE_LIGHTS = [
   { x: 0.62, y: 0.71, tone: 'crimson' },
 ] as const;
 
-export function SnowGlobe({ onShake }: SnowGlobeProps) {
+export const SnowGlobe = memo(function SnowGlobe({ onShake }: SnowGlobeProps) {
+  const stageRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const swirlRef = useRef(0.35);
   const tiltRef = useRef({ x: 0, y: 0 });
@@ -352,9 +353,10 @@ export function SnowGlobe({ onShake }: SnowGlobeProps) {
     let rafId = 0;
     let lastTime = performance.now();
     let hidden = document.hidden;
+    let inView = true;
 
     const tick = (now: number) => {
-      if (hidden || reducedMotion) return;
+      if (hidden || reducedMotion || !inView) return;
       const dt = Math.min((now - lastTime) / 1000, 0.05);
       lastTime = now;
       drawScene(dt, now / 1000, true);
@@ -365,11 +367,23 @@ export function SnowGlobe({ onShake }: SnowGlobeProps) {
       window.cancelAnimationFrame(rafId);
       if (reducedMotion) {
         drawScene(0, 0, false);
-      } else if (!hidden) {
+      } else if (!hidden && inView) {
         lastTime = performance.now();
         rafId = window.requestAnimationFrame(tick);
       }
     };
+
+    // Pause snow globe physics completely when scrolled out of viewport
+    const intersectionObserver = new IntersectionObserver(
+      (entries) => {
+        inView = entries[0]?.isIntersecting ?? true;
+        startOrStatic();
+      },
+      { threshold: 0.01 }
+    );
+    if (stageRef.current) {
+      intersectionObserver.observe(stageRef.current);
+    }
 
     const onVisibility = () => {
       hidden = document.hidden;
@@ -387,6 +401,7 @@ export function SnowGlobe({ onShake }: SnowGlobeProps) {
 
     return () => {
       window.cancelAnimationFrame(rafId);
+      intersectionObserver.disconnect();
       document.removeEventListener('visibilitychange', onVisibility);
       mediaQuery.removeEventListener('change', onMotion);
     };
@@ -394,6 +409,7 @@ export function SnowGlobe({ onShake }: SnowGlobeProps) {
 
   return (
     <div
+      ref={stageRef}
       className={`snow-globe-stage ${shaking ? 'snow-globe-shaking' : ''}`}
       onPointerMove={(e) => {
         const rect = e.currentTarget.getBoundingClientRect();
@@ -435,4 +451,4 @@ export function SnowGlobe({ onShake }: SnowGlobeProps) {
       </button>
     </div>
   );
-}
+});

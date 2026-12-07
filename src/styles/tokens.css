@@ -79,27 +79,23 @@
   --color-bulb-unlit-rim: rgba(255, 255, 255, 0.24);
   --color-bulb-brass: #7B5A28;
 
-  /* Layered real atmospheric bloom glows */
+  /* Layered real atmospheric bloom glows (tuned raster bounds for fast GPU compositing) */
   --glow-bulb-crimson:
     0 0 6px rgba(255, 185, 195, 0.95),
-    0 0 16px rgba(230, 34, 58, 0.92),
-    0 0 34px rgba(210, 24, 48, 0.68),
-    0 6px 56px rgba(190, 20, 42, 0.44);
+    0 0 15px rgba(230, 34, 58, 0.92),
+    0 4px 36px rgba(200, 22, 46, 0.64);
   --glow-bulb-gold:
     0 0 6px rgba(255, 244, 204, 0.98),
-    0 0 18px rgba(255, 182, 39, 0.95),
-    0 0 38px rgba(242, 158, 28, 0.72),
-    0 6px 60px rgba(230, 146, 20, 0.48);
+    0 0 16px rgba(255, 182, 39, 0.95),
+    0 4px 40px rgba(236, 152, 24, 0.68);
   --glow-bulb-snow:
     0 0 7px rgba(255, 252, 240, 0.98),
-    0 0 18px rgba(255, 224, 138, 0.92),
-    0 0 36px rgba(248, 196, 94, 0.66),
-    0 6px 56px rgba(238, 184, 78, 0.42);
+    0 0 16px rgba(255, 224, 138, 0.92),
+    0 4px 36px rgba(242, 190, 86, 0.62);
   --glow-bulb-pine:
     0 0 6px rgba(210, 255, 232, 0.92),
-    0 0 16px rgba(31, 168, 102, 0.88),
-    0 0 34px rgba(26, 138, 84, 0.62),
-    0 6px 54px rgba(22, 118, 72, 0.38);
+    0 0 15px rgba(31, 168, 102, 0.88),
+    0 4px 34px rgba(24, 128, 78, 0.58);
 
   --aura-bulb-crimson: rgba(230, 34, 58, 0.36);
   --aura-bulb-gold: rgba(255, 182, 39, 0.42);

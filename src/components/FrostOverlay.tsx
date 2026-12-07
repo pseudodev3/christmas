@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { memo, useEffect, useRef } from 'react';
 import type { SnowDensity } from './SnowCanvas';
 import './FrostOverlay.css';
 
@@ -14,7 +14,6 @@ interface GlintSpot {
   speed: number;
 }
 
-/* Deterministic pseudo-random helper so frost pattern feels organic & rich */
 function mulberry32(seed: number) {
   let a = seed;
   return () => {
@@ -26,7 +25,7 @@ function mulberry32(seed: number) {
   };
 }
 
-export function FrostOverlay({ density }: FrostOverlayProps) {
+export const FrostOverlay = memo(function FrostOverlay({ density }: FrostOverlayProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const densityRef = useRef<SnowDensity>(density);
 
@@ -37,7 +36,7 @@ export function FrostOverlay({ density }: FrostOverlayProps) {
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const ctx = canvas.getContext('2d');
+    const ctx = canvas.getContext('2d', { alpha: true });
     if (!ctx) return;
 
     const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -45,16 +44,14 @@ export function FrostOverlay({ density }: FrostOverlayProps) {
 
     let width = window.innerWidth;
     let height = window.innerHeight;
-    let dpr = Math.min(window.devicePixelRatio || 1, 2);
-
-    // Offscreen pre-baked procedural frost texture + live warm-cursor thaw mask
+    // Frost texture is soft organic rime — 1x native CSS pixel scale is visually crisp & 4x faster
     const frostBuffer = document.createElement('canvas');
     const frostCtx = frostBuffer.getContext('2d');
     const meltMask = document.createElement('canvas');
     const meltCtx = meltMask.getContext('2d');
 
     let glints: GlintSpot[] = [];
-    let hasActiveMelt = false;
+    let meltEnergy = 0;
     let pointerPos = { x: -999, y: -999, active: false };
 
     let palette = {
@@ -74,9 +71,6 @@ export function FrostOverlay({ density }: FrostOverlayProps) {
       };
     };
 
-    /* Paint realistic multi-scale hoarfrost crystallization:
-     * frosted condensation cloud + feathered organic crystalline blooms + micro-faceted ice grain
-     */
     const bakeFrostTexture = () => {
       if (!frostCtx) return;
       frostBuffer.width = Math.max(1, Math.floor(width));
@@ -88,7 +82,6 @@ export function FrostOverlay({ density }: FrostOverlayProps) {
       const cornerReach = Math.min(width, height) * (width < 640 ? 0.34 : 0.27);
       const edgeRim = width < 640 ? 22 : 34;
 
-      // Helper: how strongly frosted a point (x, y) is (1 at outer corners, 0 in center)
       const frostStrength = (x: number, y: number): number => {
         const dLeft = x;
         const dRight = width - x;
@@ -102,14 +95,12 @@ export function FrostOverlay({ density }: FrostOverlayProps) {
           Math.hypot(dRight, dBottom)
         );
         const cornerVal = Math.max(0, 1 - minCornerDist / cornerReach);
-
         const minEdgeDist = Math.min(dLeft, dRight, dTop, dBottom);
         const edgeVal = Math.max(0, 1 - minEdgeDist / edgeRim) * 0.42;
 
         return Math.min(1, Math.max(cornerVal * cornerVal * 1.15, edgeVal));
       };
 
-      // 1. Soft milky frost condensation base clouds tucked in the 4 corners & perimeter
       const corners = [
         { x: 0, y: 0 },
         { x: width, y: 0 },
@@ -118,7 +109,7 @@ export function FrostOverlay({ density }: FrostOverlayProps) {
       ];
 
       for (const corner of corners) {
-        for (let i = 0; i < 42; i += 1) {
+        for (let i = 0; i < 40; i += 1) {
           const angle = rand() * Math.PI * 2;
           const dist = Math.pow(rand(), 1.35) * cornerReach * 0.92;
           const px = corner.x + Math.cos(angle) * dist;
@@ -136,8 +127,7 @@ export function FrostOverlay({ density }: FrostOverlayProps) {
         }
       }
 
-      // 2. Organic feathery hoarfrost crystal blooms (clustered micro-facets, NOT stick lines!)
-      const bloomCount = width < 640 ? 110 : 210;
+      const bloomCount = width < 640 ? 105 : 195;
       for (let i = 0; i < bloomCount; i += 1) {
         const corner = corners[i % 4];
         const angle = rand() * Math.PI * 2;
@@ -162,7 +152,6 @@ export function FrostOverlay({ density }: FrostOverlayProps) {
           const len = clusterRadius * (0.65 + rand() * 0.55);
           const w = len * (0.28 + rand() * 0.22);
 
-          // Translucent diamond-shaped ice platelet facet
           frostCtx.globalAlpha = str * (0.18 + rand() * 0.26);
           frostCtx.fillStyle = rand() < 0.62 ? palette.facet : palette.base;
           frostCtx.beginPath();
@@ -175,19 +164,18 @@ export function FrostOverlay({ density }: FrostOverlayProps) {
         }
         frostCtx.restore();
 
-        if (str > 0.22 && rand() < 0.34 && nextGlints.length < 52) {
+        if (str > 0.22 && rand() < 0.34 && nextGlints.length < 44) {
           nextGlints.push({
             x: cx,
             y: cy,
-            r: 1.1 + rand() * 1.6,
+            r: 1.1 + rand() * 1.5,
             phase: rand() * Math.PI * 2,
-            speed: 1.1 + rand() * 1.9,
+            speed: 1.1 + rand() * 1.8,
           });
         }
       }
 
-      // 3. Fine crystalline rime grain scattered along outer perimeter & corners
-      const grainCount = width < 640 ? 480 : 950;
+      const grainCount = width < 640 ? 420 : 840;
       for (let i = 0; i < grainCount; i += 1) {
         let gx: number;
         let gy: number;
@@ -198,7 +186,6 @@ export function FrostOverlay({ density }: FrostOverlayProps) {
           gx = corner.x + Math.cos(angle) * dist;
           gy = corner.y + Math.sin(angle) * dist;
         } else {
-          // Ultra-fine icy perimeter rim along viewport edges
           const edge = Math.floor(rand() * 4);
           const depth = Math.pow(rand(), 1.8) * edgeRim;
           if (edge === 0) {
@@ -220,11 +207,9 @@ export function FrostOverlay({ density }: FrostOverlayProps) {
         const str = frostStrength(gx, gy);
         if (str < 0.03) continue;
 
-        const r = 0.7 + rand() * 2.4;
+        const r = 0.7 + rand() * 2.3;
         frostCtx.globalAlpha = str * (0.24 + rand() * 0.44);
         frostCtx.fillStyle = rand() < 0.55 ? palette.facet : palette.base;
-
-        // Tiny hexagonal ice grain facet
         frostCtx.beginPath();
         frostCtx.arc(gx, gy, r, 0, Math.PI * 2);
         frostCtx.fill();
@@ -237,15 +222,13 @@ export function FrostOverlay({ density }: FrostOverlayProps) {
     const resize = () => {
       width = window.innerWidth;
       height = window.innerHeight;
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.floor(width * dpr);
-      canvas.height = Math.floor(height * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      canvas.width = Math.max(1, Math.floor(width));
+      canvas.height = Math.max(1, Math.floor(height));
 
       meltMask.width = Math.max(1, Math.floor(width / 2));
       meltMask.height = Math.max(1, Math.floor(height / 2));
       meltCtx?.clearRect(0, 0, meltMask.width, meltMask.height);
-      hasActiveMelt = false;
+      meltEnergy = 0;
 
       readTokens();
       bakeFrostTexture();
@@ -259,7 +242,6 @@ export function FrostOverlay({ density }: FrostOverlayProps) {
       const my = y / 2;
       const r = 34;
 
-      // Soft concentric thaw circles (zero CSS gradients — pure soft feathered alpha stamp)
       meltCtx.fillStyle = palette.glint;
       meltCtx.globalAlpha = 0.24;
       meltCtx.beginPath();
@@ -272,7 +254,7 @@ export function FrostOverlay({ density }: FrostOverlayProps) {
       meltCtx.fill();
 
       meltCtx.globalAlpha = 1;
-      hasActiveMelt = true;
+      meltEnergy = 1;
     };
 
     const renderFrame = (elapsed: number, animate: boolean) => {
@@ -281,19 +263,19 @@ export function FrostOverlay({ density }: FrostOverlayProps) {
       const levelOpacity =
         densityRef.current === 'still' ? 0.46 : densityRef.current === 'flurry' ? 1.0 : 0.82;
 
-      // Stamp warm pointer thaw near frosted regions
       if (animate && pointerPos.active) {
         stampWarmMelt(pointerPos.x, pointerPos.y);
       }
 
-      // Draw pre-baked procedural frost crystallization
       ctx.save();
       ctx.globalAlpha = levelOpacity;
       ctx.drawImage(frostBuffer, 0, 0, width, height);
 
-      // Subtle sparkling ice-crystal glints catching light
-      for (const g of glints) {
-        const pulse = animate ? 0.22 + 0.78 * Math.pow(0.5 + 0.5 * Math.sin(elapsed * g.speed + g.phase), 3) : 0.55;
+      for (let i = 0; i < glints.length; i += 1) {
+        const g = glints[i];
+        const pulse = animate
+          ? 0.22 + 0.78 * Math.pow(0.5 + 0.5 * Math.sin(elapsed * g.speed + g.phase), 3)
+          : 0.55;
         ctx.globalAlpha = levelOpacity * pulse * 0.75;
         ctx.fillStyle = palette.glint;
         ctx.beginPath();
@@ -301,31 +283,39 @@ export function FrostOverlay({ density }: FrostOverlayProps) {
         ctx.fill();
       }
 
-      // Erase thawed spots gently where warm cursor brushed the glass
-      if (hasActiveMelt && meltCtx) {
+      if (meltEnergy > 0.01 && meltCtx) {
         ctx.globalCompositeOperation = 'destination-out';
         ctx.globalAlpha = 1;
         ctx.drawImage(meltMask, 0, 0, width, height);
       }
       ctx.restore();
 
-      // Gradually re-freeze the melt mask over time so frost organically grows back
-      if (animate && hasActiveMelt && meltCtx) {
+      if (animate && meltEnergy > 0.01 && meltCtx) {
         meltCtx.save();
         meltCtx.globalCompositeOperation = 'destination-out';
         meltCtx.fillStyle = palette.glint;
-        meltCtx.globalAlpha = 0.014;
+        meltCtx.globalAlpha = 0.032;
         meltCtx.fillRect(0, 0, meltMask.width, meltMask.height);
         meltCtx.restore();
+        meltEnergy = Math.max(0, meltEnergy - 0.012);
+        if (meltEnergy <= 0.01) {
+          meltCtx.clearRect(0, 0, meltMask.width, meltMask.height);
+        }
       }
     };
 
     let rafId = 0;
+    let lastDraw = 0;
     let hidden = document.hidden;
 
+    // Demand-driven frame rate: ~30fps during warm-cursor thaw, ~14fps during serene idle glints
     const tick = (now: number) => {
       if (hidden || reducedMotion) return;
-      renderFrame(now / 1000, true);
+      const interval = pointerPos.active || meltEnergy > 0.01 ? 33 : 72;
+      if (now - lastDraw >= interval) {
+        lastDraw = now;
+        renderFrame(now / 1000, true);
+      }
       rafId = window.requestAnimationFrame(tick);
     };
 
@@ -334,6 +324,7 @@ export function FrostOverlay({ density }: FrostOverlayProps) {
       if (reducedMotion) {
         renderFrame(0, false);
       } else if (!hidden) {
+        lastDraw = 0;
         rafId = window.requestAnimationFrame(tick);
       }
     };
@@ -363,7 +354,7 @@ export function FrostOverlay({ density }: FrostOverlayProps) {
     const themeObserver = new MutationObserver(() => {
       readTokens();
       bakeFrostTexture();
-      if (reducedMotion) renderFrame(0, false);
+      renderFrame(performance.now() / 1000, !reducedMotion);
     });
     themeObserver.observe(document.documentElement, {
       attributes: true,
@@ -391,7 +382,6 @@ export function FrostOverlay({ density }: FrostOverlayProps) {
 
   return (
     <div className={`frost-overlay frost-level-${density}`} aria-hidden="true">
-      {/* Subtle optical frosted-glass blur tucked cleanly inside the four outer corners */}
       <span className="frost-glass-patch frost-glass-tl" />
       <span className="frost-glass-patch frost-glass-tr" />
       <span className="frost-glass-patch frost-glass-bl" />
@@ -400,4 +390,4 @@ export function FrostOverlay({ density }: FrostOverlayProps) {
       <canvas ref={canvasRef} className="frost-canvas" />
     </div>
   );
-}
+});

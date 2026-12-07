@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { Music, Pause, Play, Volume2, VolumeX, Wind } from 'lucide-react';
 import { CAROL_LIST, type CarolId } from '../utils/musicBox';
 import type { SnowDensity, SnowWarmth, SnowWind } from './SnowCanvas';
@@ -19,7 +20,7 @@ interface AtmosphereStudioProps {
   onCarolChange: (next: CarolId) => void;
 }
 
-export function AtmosphereStudio({
+export const AtmosphereStudio = memo(function AtmosphereStudio({
   density,
   wind,
   warmth,
@@ -182,4 +183,4 @@ export function AtmosphereStudio({
       </div>
     </section>
   );
-}
+});

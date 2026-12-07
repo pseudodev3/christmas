@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { memo, useEffect, useState } from 'react';
 import { playBellNote } from '../utils/musicBox';
 import './ChristmasLights.css';
 
@@ -50,7 +50,10 @@ const BULBS: BulbSpec[] = Array.from({ length: 21 }, (_, i) => {
   };
 });
 
-export function ChristmasLights({ chimeOnBrush, cascadePulse }: ChristmasLightsProps) {
+export const ChristmasLights = memo(function ChristmasLights({
+  chimeOnBrush,
+  cascadePulse,
+}: ChristmasLightsProps) {
   const [seqIndex, setSeqIndex] = useState(0);
   const [swayingIds, setSwayingIds] = useState<number[]>([]);
 
@@ -165,4 +168,4 @@ export function ChristmasLights({ chimeOnBrush, cascadePulse }: ChristmasLightsP
       </div>
     </div>
   );
-}
+});

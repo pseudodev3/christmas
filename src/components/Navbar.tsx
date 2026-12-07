@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { Music, Snowflake, Volume2, VolumeX } from 'lucide-react';
 import type { SnowDensity } from './SnowCanvas';
 import './Navbar.css';
@@ -17,7 +18,7 @@ const SNOW_LABELS: Record<SnowDensity, string> = {
   flurry: 'Snow: Flurry',
 };
 
-export function Navbar({
+export const Navbar = memo(function Navbar({
   snowDensity,
   snowSoundOn,
   musicPlaying,
@@ -91,4 +92,4 @@ export function Navbar({
       </div>
     </header>
   );
-}
+});

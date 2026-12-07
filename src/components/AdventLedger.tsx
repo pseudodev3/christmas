@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { memo, useState } from 'react';
 import { Check, Eye, Lock } from 'lucide-react';
 import { DECEMBER_WISHES, type AdventWish } from '../data/wishes';
 import { WishModal } from './WishModal';
@@ -12,7 +12,7 @@ interface AdventLedgerProps {
   onUseWishInCard: (wish: AdventWish) => void;
 }
 
-export function AdventLedger({
+export const AdventLedger = memo(function AdventLedger({
   currentDecemberDay,
   openedDays,
   onOpenDay,
@@ -116,4 +116,4 @@ export function AdventLedger({
       />
     </section>
   );
-}
+});

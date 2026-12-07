@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { memo, useState, type FormEvent } from 'react';
 import { Plus, Star } from 'lucide-react';
 import './WishTree.css';
 
@@ -98,7 +98,7 @@ interface WishTreeProps {
   onOrnamentInspect: (index: number) => void;
 }
 
-export function WishTree({
+export const WishTree = memo(function WishTree({
   onStarClick,
   onOrnamentHung,
   onOrnamentInspect,
@@ -375,4 +375,4 @@ export function WishTree({
       </div>
     </section>
   );
-}
+});

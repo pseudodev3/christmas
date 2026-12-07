@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ChristmasLights } from './components/ChristmasLights';
 import { FrostOverlay } from './components/FrostOverlay';
 import {
@@ -85,6 +85,25 @@ export function App() {
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const toastTimerRef = useRef<number | null>(null);
 
+  // Refs keep memoized callbacks completely stable across form edits
+  const musicPlayingRef = useRef(musicPlaying);
+  const carolRef = useRef(carol);
+  const densityRef = useRef(snowDensity);
+  const windRef = useRef(snowWind);
+
+  useEffect(() => {
+    musicPlayingRef.current = musicPlaying;
+  }, [musicPlaying]);
+  useEffect(() => {
+    carolRef.current = carol;
+  }, [carol]);
+  useEffect(() => {
+    densityRef.current = snowDensity;
+  }, [snowDensity]);
+  useEffect(() => {
+    windRef.current = snowWind;
+  }, [snowWind]);
+
   const notify = useCallback((message: string) => {
     setToastMessage(message);
     if (toastTimerRef.current) {
@@ -132,24 +151,24 @@ export function App() {
     updateSnowSound(snowDensity, snowWind);
   }, [snowDensity, snowWind]);
 
-  const fireGust = () => {
+  const fireGust = useCallback(() => {
     setGustTrigger((g) => g + 1);
     playSnowGustWhoosh();
-  };
+  }, []);
 
-  const cycleSnow = () => {
+  const cycleSnow = useCallback(() => {
     setSnowDensity((prev) => {
       const next = DENSITY_CYCLE[(DENSITY_CYCLE.indexOf(prev) + 1) % DENSITY_CYCLE.length];
       if (next === 'flurry') fireGust();
       return next;
     });
-  };
+  }, [fireGust]);
 
-  const toggleSnowSound = () => {
+  const toggleSnowSound = useCallback(() => {
     setSnowSoundOn((prev) => {
       const next = !prev;
       if (next) {
-        startSnowSound(snowDensity, snowWind);
+        startSnowSound(densityRef.current, windRef.current);
         notify('Soft winter snowfall ambience enabled.');
       } else {
         stopSnowSound();
@@ -157,13 +176,13 @@ export function App() {
       }
       return next;
     });
-  };
+  }, [notify]);
 
-  const toggleMusic = () => {
+  const toggleMusic = useCallback(() => {
     setMusicPlaying((prev) => {
       const next = !prev;
       if (next) {
-        startMusicBox(carol);
+        startMusicBox(carolRef.current);
         notify('Holiday music box playing.');
       } else {
         stopMusicBox();
@@ -171,47 +190,52 @@ export function App() {
       }
       return next;
     });
-  };
+  }, [notify]);
 
-  const handleCarolChange = (nextCarol: CarolId) => {
+  const handleCarolChange = useCallback((nextCarol: CarolId) => {
     setCarol(nextCarol);
-    if (musicPlaying) {
+    if (musicPlayingRef.current) {
       switchMusicBoxCarol(nextCarol);
     } else {
       setMusicPlaying(true);
       startMusicBox(nextCarol);
     }
-  };
+  }, []);
 
-  const scrollToSection = (id: string) => {
-    const el = document.getElementById(id);
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth' });
-    }
-  };
+  const scrollToKeepsake = useCallback(() => {
+    document.getElementById('keepsake')?.scrollIntoView({ behavior: 'smooth' });
+  }, []);
 
-  const handleShakeGlobe = () => {
+  const scrollToWishTree = useCallback(() => {
+    document.getElementById('wish-tree')?.scrollIntoView({ behavior: 'smooth' });
+  }, []);
+
+  const handleShakeGlobe = useCallback(() => {
     fireGust();
-    if (snowDensity === 'still') setSnowDensity('gentle');
-    if (musicPlaying) playFestiveArpeggio();
-  };
+    if (densityRef.current === 'still') setSnowDensity('gentle');
+    if (musicPlayingRef.current) playFestiveArpeggio();
+  }, [fireGust]);
 
-  const handleStarClick = () => {
+  const handleStarClick = useCallback(() => {
     setCascadePulse((p) => p + 1);
     setSnowDensity('flurry');
     fireGust();
-    if (musicPlaying) playFestiveArpeggio();
+    if (musicPlayingRef.current) playFestiveArpeggio();
     notify('Lights cascaded into a wave with a fresh snow flurry.');
-  };
+  }, [fireGust, notify]);
 
-  const handleOrnamentHung = () => {
+  const handleOrnamentHung = useCallback(() => {
     fireGust();
-    if (musicPlaying) playFestiveArpeggio();
+    if (musicPlayingRef.current) playFestiveArpeggio();
     notify('Your glass ornament is now glowing on the Christmas tree.');
-  };
+  }, [fireGust, notify]);
 
-  const handleOpenDay = (wish: AdventWish) => {
-    if (musicPlaying) playBellNote(wish.day);
+  const handleOrnamentInspect = useCallback((idx: number) => {
+    if (musicPlayingRef.current) playBellNote(idx);
+  }, []);
+
+  const handleOpenDay = useCallback((wish: AdventWish) => {
+    if (musicPlayingRef.current) playBellNote(wish.day);
     setOpenedDays((prev) => {
       if (prev.includes(wish.day)) return prev;
       const next = [...prev, wish.day];
@@ -222,43 +246,67 @@ export function App() {
       }
       return next;
     });
-  };
+  }, []);
 
-  const handleLockedNotice = (day: number) => {
-    notify(`December ${day} opens on its date, or toggle Preview all dates.`);
-  };
+  const handleLockedNotice = useCallback(
+    (day: number) => {
+      notify(`December ${day} opens on its date, or toggle Preview all dates.`);
+    },
+    [notify]
+  );
 
-  const handleUseWishInCard = (wish: AdventWish) => {
-    setDraft((prev) => ({
-      ...prev,
-      message: wish.blessing,
-      seal: wish.seal,
-    }));
+  const handleUseWishInCard = useCallback(
+    (wish: AdventWish) => {
+      setDraft((prev) => ({
+        ...prev,
+        message: wish.blessing,
+        seal: wish.seal,
+      }));
+      setIsSealed(false);
+      setEnvelopeClosed(false);
+      scrollToKeepsake();
+      notify(`Added December ${wish.day} wish to your holiday card.`);
+    },
+    [notify, scrollToKeepsake]
+  );
+
+  const handleStudioGust = useCallback(() => {
+    fireGust();
+    if (musicPlayingRef.current) playFestiveArpeggio();
+  }, [fireGust]);
+
+  const handleDraftChange = useCallback((next: HolidayCardData) => {
+    setDraft(next);
     setIsSealed(false);
     setEnvelopeClosed(false);
-    scrollToSection('keepsake');
-    notify(`Added December ${wish.day} wish to your holiday card.`);
-  };
+  }, []);
 
-  const handleSealed = (card: HolidayCardData) => {
-    setIsSealed(true);
-    setEnvelopeClosed(true);
-    setSharedCardNotice({
-      recipient: card.to,
-      sender: card.from || 'you',
-    });
-    fireGust();
-    if (musicPlaying) playFestiveArpeggio();
-    notify('Your wax-sealed Christmas envelope is ready to share.');
-  };
+  const handleSealed = useCallback(
+    (card: HolidayCardData) => {
+      setIsSealed(true);
+      setEnvelopeClosed(true);
+      setSharedCardNotice({
+        recipient: card.to,
+        sender: card.from || 'you',
+      });
+      fireGust();
+      if (musicPlayingRef.current) playFestiveArpeggio();
+      notify('Your wax-sealed Christmas envelope is ready to share.');
+    },
+    [fireGust, notify]
+  );
 
-  const handleBreakSeal = () => {
+  const handleBreakSeal = useCallback(() => {
     setEnvelopeClosed(false);
     fireGust();
-    if (musicPlaying) playFestiveArpeggio();
-  };
+    if (musicPlayingRef.current) playFestiveArpeggio();
+  }, [fireGust]);
 
-  const handleResetCard = () => {
+  const handleResealPreview = useCallback(() => {
+    setEnvelopeClosed(true);
+  }, []);
+
+  const handleResetCard = useCallback(() => {
     setDraft(DEFAULT_DRAFT);
     setIsSealed(false);
     setEnvelopeClosed(false);
@@ -267,9 +315,12 @@ export function App() {
       window.history.replaceState(null, '', window.location.pathname);
     }
     notify('Card cleared for a new Christmas wish.');
-  };
+  }, [notify]);
 
-  const currentDecemberDay = getCurrentDecemberDay();
+  const handleDismissLinkError = useCallback(() => setLinkError(false), []);
+  const handleDismissToast = useCallback(() => setToastMessage(null), []);
+
+  const currentDecemberDay = useMemo(() => getCurrentDecemberDay(), []);
 
   return (
     <>
@@ -299,8 +350,8 @@ export function App() {
 
       <main id="main-content">
         <Hero
-          onPrimaryAction={() => scrollToSection('keepsake')}
-          onTreeAction={() => scrollToSection('wish-tree')}
+          onPrimaryAction={scrollToKeepsake}
+          onTreeAction={scrollToWishTree}
           onShakeGlobe={handleShakeGlobe}
           sharedCardNotice={sharedCardNotice}
         />
@@ -308,9 +359,7 @@ export function App() {
         <WishTree
           onStarClick={handleStarClick}
           onOrnamentHung={handleOrnamentHung}
-          onOrnamentInspect={(idx) => {
-            if (musicPlaying) playBellNote(idx);
-          }}
+          onOrnamentInspect={handleOrnamentInspect}
         />
 
         <AdventLedger
@@ -332,10 +381,7 @@ export function App() {
           onWindChange={setSnowWind}
           onWarmthChange={setSnowWarmth}
           onToggleSnowSound={toggleSnowSound}
-          onTriggerGust={() => {
-            fireGust();
-            if (musicPlaying) playFestiveArpeggio();
-          }}
+          onTriggerGust={handleStudioGust}
           onToggleMusic={toggleMusic}
           onCarolChange={handleCarolChange}
         />
@@ -345,25 +391,19 @@ export function App() {
           isSealed={isSealed}
           envelopeClosed={envelopeClosed}
           linkError={linkError}
-          onDraftChange={(next) => {
-            setDraft(next);
-            if (isSealed) {
-              setIsSealed(false);
-              setEnvelopeClosed(false);
-            }
-          }}
+          onDraftChange={handleDraftChange}
           onSealed={handleSealed}
           onBreakSeal={handleBreakSeal}
-          onResealPreview={() => setEnvelopeClosed(true)}
+          onResealPreview={handleResealPreview}
           onReset={handleResetCard}
           onNotify={notify}
-          onDismissLinkError={() => setLinkError(false)}
+          onDismissLinkError={handleDismissLinkError}
         />
       </main>
 
       <Footer />
 
-      <Toast message={toastMessage} onDismiss={() => setToastMessage(null)} />
+      <Toast message={toastMessage} onDismiss={handleDismissToast} />
     </>
   );
 }
