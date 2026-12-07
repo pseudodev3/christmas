@@ -106,11 +106,13 @@
   --aura-bulb-snow: rgba(255, 214, 120, 0.38);
   --aura-bulb-pine: rgba(31, 168, 102, 0.3);
 
-  /* Subtle freezing & corner ice-crystal frost tokens */
-  --color-frost-crystal: rgba(146, 174, 200, 0.44);
-  --color-frost-crystal-fine: rgba(196, 218, 236, 0.62);
-  --color-frost-mist: rgba(214, 230, 245, 0.34);
-  --shadow-frost-viewport: inset 0 0 56px rgba(176, 204, 228, 0.24);
+  /* Optical frosted-glass ice crystal tokens (Day Mode) */
+  --color-frost-ice-base: rgba(212, 228, 244, 0.56);
+  --color-frost-ice-facet: rgba(244, 250, 255, 0.78);
+  --color-frost-ice-shadow: rgba(132, 162, 192, 0.28);
+  --color-frost-glint: rgba(255, 255, 255, 0.96);
+  --color-frost-rime-tint: rgba(226, 238, 250, 0.24);
+  --shadow-frost-viewport: inset 0 0 46px rgba(176, 204, 230, 0.28);
 
   /* Snow globe interior nocturnal sanctuary tones */
   --color-globe-sky: #162421;
@@ -243,11 +245,13 @@
   --aura-bulb-snow: rgba(255, 224, 146, 0.46);
   --aura-bulb-pine: rgba(34, 186, 114, 0.4);
 
-  /* Crisp moonlit winter frost filigree in corners */
-  --color-frost-crystal: rgba(192, 220, 245, 0.34);
-  --color-frost-crystal-fine: rgba(226, 242, 255, 0.5);
-  --color-frost-mist: rgba(168, 206, 240, 0.16);
-  --shadow-frost-viewport: inset 0 0 64px rgba(164, 204, 238, 0.16);
+  /* Optical moonlit frosted-glass ice crystal tokens (Night Mode) */
+  --color-frost-ice-base: rgba(188, 216, 246, 0.34);
+  --color-frost-ice-facet: rgba(232, 246, 255, 0.54);
+  --color-frost-ice-shadow: rgba(114, 152, 194, 0.22);
+  --color-frost-glint: rgba(242, 250, 255, 0.92);
+  --color-frost-rime-tint: rgba(164, 204, 242, 0.12);
+  --shadow-frost-viewport: inset 0 0 58px rgba(154, 198, 238, 0.22);
 
   /* Luminous white & warm gold snow against nocturnal midnight ground */
   --color-snow-frost: rgba(236, 244, 252, 0.88);

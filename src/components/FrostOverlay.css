@@ -8,11 +8,11 @@
 }
 
 .frost-level-still {
-  opacity: 0.42;
+  opacity: 0.48;
 }
 
 .frost-level-gentle {
-  opacity: 0.78;
+  opacity: 0.85;
 }
 
 .frost-level-flurry {
@@ -25,82 +25,68 @@
   box-shadow: var(--shadow-frost-viewport);
 }
 
-/* Soft blurred condensation haze tucked strictly in the four corners */
-.frost-mist {
+/* Genuine optical frosted-glass blur lenses tucked softly into the four corners */
+.frost-glass-patch {
   position: absolute;
-  width: 210px;
-  height: 210px;
+  width: 240px;
+  height: 240px;
   border-radius: var(--radius-pill);
-  background-color: var(--color-frost-mist);
-  filter: blur(52px);
+  background-color: var(--color-frost-rime-tint);
+  backdrop-filter: blur(4px) saturate(110%);
+  -webkit-backdrop-filter: blur(4px) saturate(110%);
+  filter: blur(28px);
 }
 
-.frost-mist-tl {
-  top: -115px;
-  left: -115px;
+.frost-glass-tl {
+  top: -135px;
+  left: -135px;
 }
 
-.frost-mist-tr {
-  top: -115px;
-  right: -115px;
+.frost-glass-tr {
+  top: -135px;
+  right: -135px;
 }
 
-.frost-mist-bl {
-  bottom: -115px;
-  left: -115px;
+.frost-glass-bl {
+  bottom: -135px;
+  left: -135px;
 }
 
-.frost-mist-br {
-  bottom: -115px;
-  right: -115px;
+.frost-glass-br {
+  bottom: -135px;
+  right: -135px;
 }
 
-.frost-corner {
+.frost-canvas {
   position: absolute;
-  width: min(176px, 26vw);
-  height: min(176px, 26vw);
-}
-
-.frost-tl {
-  top: 0;
-  left: 0;
-}
-
-.frost-tr {
-  top: 0;
-  right: 0;
-  transform: scaleX(-1);
-}
-
-.frost-bl {
-  bottom: 0;
-  left: 0;
-  transform: scaleY(-1);
-}
-
-.frost-br {
-  bottom: 0;
-  right: 0;
-  transform: scale(-1);
-}
-
-.frost-stroke-main {
-  stroke: var(--color-frost-crystal);
-  stroke-width: 1.25;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.frost-stroke-fine {
-  stroke: var(--color-frost-crystal-fine);
-  stroke-width: 0.85;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+  inset: 0;
+  width: 100%;
+  height: 100%;
 }
 
 @media (max-width: 640px) {
-  .frost-corner {
-    width: 112px;
-    height: 112px;
+  .frost-glass-patch {
+    width: 150px;
+    height: 150px;
+  }
+
+  .frost-glass-tl {
+    top: -90px;
+    left: -90px;
+  }
+
+  .frost-glass-tr {
+    top: -90px;
+    right: -90px;
+  }
+
+  .frost-glass-bl {
+    bottom: -90px;
+    left: -90px;
+  }
+
+  .frost-glass-br {
+    bottom: -90px;
+    right: -90px;
   }
 }
