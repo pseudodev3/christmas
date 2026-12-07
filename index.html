@@ -8,19 +8,31 @@
       name="description"
       content="A soft-luxury white and crimson Christmas website with glowing holiday lights, subtle frost, settling snowfall, an interactive snow globe, wish tree, carols, and wax-sealed holiday cards."
     />
+    <meta name="theme-color" content="#FAF6F0" id="theme-color-meta" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <script>
       (function () {
         var h = new Date().getHours();
         var isNight = h >= 19 || h < 6;
         document.documentElement.dataset.theme = isNight ? 'night' : 'day';
+        var meta = document.getElementById('theme-color-meta');
+        if (meta) meta.setAttribute('content', isNight ? '#140B0E' : '#FAF6F0');
       })();
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
+      rel="preload"
+      as="style"
       href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,500&family=Jost:wght@400;500&display=swap"
-      rel="stylesheet"
+      onload="this.onload=null;this.rel='stylesheet'"
     />
+    <noscript>
+      <link
+        href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,500&family=Jost:wght@400;500&display=swap"
+        rel="stylesheet"
+      />
+    </noscript>
   </head>
   <body>
     <div id="root"></div>

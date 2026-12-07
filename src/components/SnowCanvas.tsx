@@ -10,6 +10,7 @@ interface SnowCanvasProps {
   wind: SnowWind;
   warmth: SnowWarmth;
   gustTrigger: number;
+  ledgeVersion: number;
 }
 
 type FlakeTier = 'far' | 'mid' | 'near';
@@ -203,6 +204,7 @@ export const SnowCanvas = memo(function SnowCanvas({
   wind,
   warmth,
   gustTrigger,
+  ledgeVersion,
 }: SnowCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const gustRef = useRef(0);
@@ -210,6 +212,7 @@ export const SnowCanvas = memo(function SnowCanvas({
   const pointerRef = useRef({ x: -999, y: -999, vx: 0, vy: 0, normX: 0 });
   const configRef = useRef({ density, wind, warmth });
   const wakeLoopRef = useRef<(() => void) | null>(null);
+  const markLedgesDirtyRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
     configRef.current = { density, wind, warmth };
@@ -223,6 +226,10 @@ export const SnowCanvas = memo(function SnowCanvas({
       wakeLoopRef.current?.();
     }
   }, [gustTrigger]);
+
+  useEffect(() => {
+    markLedgesDirtyRef.current?.();
+  }, [ledgeVersion]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -625,6 +632,7 @@ export const SnowCanvas = memo(function SnowCanvas({
       ledgesDirty = true;
       if (!shouldRunLoop()) renderFrame(0, performance.now() / 1000, false);
     };
+    markLedgesDirtyRef.current = markLedgesDirty;
 
     const onPointerMove = (e: PointerEvent) => {
       const prev = pointerRef.current;
@@ -658,12 +666,6 @@ export const SnowCanvas = memo(function SnowCanvas({
       attributeFilter: ['data-theme'],
     });
 
-    const domObserver = new MutationObserver(markLedgesDirty);
-    const rootEl = document.getElementById('root');
-    if (rootEl) {
-      domObserver.observe(rootEl, { childList: true, subtree: true });
-    }
-
     window.addEventListener('scroll', markLedgesDirty, { passive: true });
     window.addEventListener('resize', resize, { passive: true });
     window.addEventListener('pointermove', onPointerMove, { passive: true });
@@ -674,9 +676,9 @@ export const SnowCanvas = memo(function SnowCanvas({
 
     return () => {
       wakeLoopRef.current = null;
+      markLedgesDirtyRef.current = null;
       window.cancelAnimationFrame(rafId);
       themeObserver.disconnect();
-      domObserver.disconnect();
       window.removeEventListener('scroll', markLedgesDirty);
       window.removeEventListener('resize', resize);
       window.removeEventListener('pointermove', onPointerMove);

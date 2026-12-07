@@ -6,14 +6,6 @@ interface FrostOverlayProps {
   density: SnowDensity;
 }
 
-interface GlintSpot {
-  x: number;
-  y: number;
-  r: number;
-  phase: number;
-  speed: number;
-}
-
 function mulberry32(seed: number) {
   let a = seed;
   return () => {
@@ -28,9 +20,11 @@ function mulberry32(seed: number) {
 export const FrostOverlay = memo(function FrostOverlay({ density }: FrostOverlayProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const densityRef = useRef<SnowDensity>(density);
+  const redrawRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
     densityRef.current = density;
+    redrawRef.current?.();
   }, [density]);
 
   useEffect(() => {
@@ -44,13 +38,12 @@ export const FrostOverlay = memo(function FrostOverlay({ density }: FrostOverlay
 
     let width = window.innerWidth;
     let height = window.innerHeight;
-    // Frost texture is soft organic rime — 1x native CSS pixel scale is visually crisp & 4x faster
+
     const frostBuffer = document.createElement('canvas');
     const frostCtx = frostBuffer.getContext('2d');
     const meltMask = document.createElement('canvas');
     const meltCtx = meltMask.getContext('2d');
 
-    let glints: GlintSpot[] = [];
     let meltEnergy = 0;
     let pointerPos = { x: -999, y: -999, active: false };
 
@@ -78,7 +71,6 @@ export const FrostOverlay = memo(function FrostOverlay({ density }: FrostOverlay
       frostCtx.clearRect(0, 0, width, height);
 
       const rand = mulberry32(20261225);
-      const nextGlints: GlintSpot[] = [];
       const cornerReach = Math.min(width, height) * (width < 640 ? 0.34 : 0.27);
       const edgeRim = width < 640 ? 22 : 34;
 
@@ -164,14 +156,13 @@ export const FrostOverlay = memo(function FrostOverlay({ density }: FrostOverlay
         }
         frostCtx.restore();
 
-        if (str > 0.22 && rand() < 0.34 && nextGlints.length < 44) {
-          nextGlints.push({
-            x: cx,
-            y: cy,
-            r: 1.1 + rand() * 1.5,
-            phase: rand() * Math.PI * 2,
-            speed: 1.1 + rand() * 1.8,
-          });
+        // Crisp specular ice glints baked directly into frost texture (0% idle CPU)
+        if (str > 0.24 && rand() < 0.36) {
+          frostCtx.globalAlpha = str * 0.72;
+          frostCtx.fillStyle = palette.glint;
+          frostCtx.beginPath();
+          frostCtx.arc(cx, cy, 1.2 + rand() * 1.3, 0, Math.PI * 2);
+          frostCtx.fill();
         }
       }
 
@@ -216,25 +207,7 @@ export const FrostOverlay = memo(function FrostOverlay({ density }: FrostOverlay
       }
 
       frostCtx.globalAlpha = 1;
-      glints = nextGlints;
     };
-
-    const resize = () => {
-      width = window.innerWidth;
-      height = window.innerHeight;
-      canvas.width = Math.max(1, Math.floor(width));
-      canvas.height = Math.max(1, Math.floor(height));
-
-      meltMask.width = Math.max(1, Math.floor(width / 2));
-      meltMask.height = Math.max(1, Math.floor(height / 2));
-      meltCtx?.clearRect(0, 0, meltMask.width, meltMask.height);
-      meltEnergy = 0;
-
-      readTokens();
-      bakeFrostTexture();
-    };
-
-    resize();
 
     const stampWarmMelt = (x: number, y: number) => {
       if (!meltCtx) return;
@@ -257,31 +230,18 @@ export const FrostOverlay = memo(function FrostOverlay({ density }: FrostOverlay
       meltEnergy = 1;
     };
 
-    const renderFrame = (elapsed: number, animate: boolean) => {
+    const drawCurrent = (allowMelt: boolean) => {
       ctx.clearRect(0, 0, width, height);
-
       const levelOpacity =
         densityRef.current === 'still' ? 0.46 : densityRef.current === 'flurry' ? 1.0 : 0.82;
 
-      if (animate && pointerPos.active) {
+      if (allowMelt && pointerPos.active) {
         stampWarmMelt(pointerPos.x, pointerPos.y);
       }
 
       ctx.save();
       ctx.globalAlpha = levelOpacity;
       ctx.drawImage(frostBuffer, 0, 0, width, height);
-
-      for (let i = 0; i < glints.length; i += 1) {
-        const g = glints[i];
-        const pulse = animate
-          ? 0.22 + 0.78 * Math.pow(0.5 + 0.5 * Math.sin(elapsed * g.speed + g.phase), 3)
-          : 0.55;
-        ctx.globalAlpha = levelOpacity * pulse * 0.75;
-        ctx.fillStyle = palette.glint;
-        ctx.beginPath();
-        ctx.arc(g.x, g.y, g.r, 0, Math.PI * 2);
-        ctx.fill();
-      }
 
       if (meltEnergy > 0.01 && meltCtx) {
         ctx.globalCompositeOperation = 'destination-out';
@@ -290,15 +250,16 @@ export const FrostOverlay = memo(function FrostOverlay({ density }: FrostOverlay
       }
       ctx.restore();
 
-      if (animate && meltEnergy > 0.01 && meltCtx) {
+      if (allowMelt && meltEnergy > 0.01 && meltCtx) {
         meltCtx.save();
         meltCtx.globalCompositeOperation = 'destination-out';
         meltCtx.fillStyle = palette.glint;
-        meltCtx.globalAlpha = 0.032;
+        meltCtx.globalAlpha = 0.036;
         meltCtx.fillRect(0, 0, meltMask.width, meltMask.height);
         meltCtx.restore();
-        meltEnergy = Math.max(0, meltEnergy - 0.012);
+        meltEnergy = Math.max(0, meltEnergy - 0.014);
         if (meltEnergy <= 0.01) {
+          meltEnergy = 0;
           meltCtx.clearRect(0, 0, meltMask.width, meltMask.height);
         }
       }
@@ -308,26 +269,47 @@ export const FrostOverlay = memo(function FrostOverlay({ density }: FrostOverlay
     let lastDraw = 0;
     let hidden = document.hidden;
 
-    // Demand-driven frame rate: ~30fps during warm-cursor thaw, ~14fps during serene idle glints
+    /* 0% idle CPU: loop ONLY runs while actively thawing or refreezing a warm cursor trail */
     const tick = (now: number) => {
-      if (hidden || reducedMotion) return;
-      const interval = pointerPos.active || meltEnergy > 0.01 ? 33 : 72;
-      if (now - lastDraw >= interval) {
+      if (hidden || reducedMotion || (!pointerPos.active && meltEnergy <= 0.01)) {
+        rafId = 0;
+        drawCurrent(false);
+        return;
+      }
+      if (now - lastDraw >= 33) {
         lastDraw = now;
-        renderFrame(now / 1000, true);
+        drawCurrent(true);
       }
       rafId = window.requestAnimationFrame(tick);
     };
 
-    const startOrStatic = () => {
-      window.cancelAnimationFrame(rafId);
-      if (reducedMotion) {
-        renderFrame(0, false);
-      } else if (!hidden) {
-        lastDraw = 0;
-        rafId = window.requestAnimationFrame(tick);
-      }
+    const wakeMeltLoop = () => {
+      if (rafId !== 0 || hidden || reducedMotion) return;
+      lastDraw = 0;
+      rafId = window.requestAnimationFrame(tick);
     };
+
+    const resize = () => {
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = Math.max(1, Math.floor(width));
+      canvas.height = Math.max(1, Math.floor(height));
+
+      meltMask.width = Math.max(1, Math.floor(width / 2));
+      meltMask.height = Math.max(1, Math.floor(height / 2));
+      meltCtx?.clearRect(0, 0, meltMask.width, meltMask.height);
+      meltEnergy = 0;
+
+      readTokens();
+      bakeFrostTexture();
+      drawCurrent(false);
+    };
+
+    redrawRef.current = () => {
+      drawCurrent(false);
+    };
+
+    resize();
 
     const onPointerMove = (e: PointerEvent) => {
       const margin = Math.min(width, height) * 0.3;
@@ -335,6 +317,9 @@ export const FrostOverlay = memo(function FrostOverlay({ density }: FrostOverlay
         (e.clientX < margin || e.clientX > width - margin) &&
         (e.clientY < margin || e.clientY > height - margin);
       pointerPos = { x: e.clientX, y: e.clientY, active: nearCorner };
+      if (nearCorner) {
+        wakeMeltLoop();
+      }
     };
 
     const onPointerLeave = () => {
@@ -343,18 +328,28 @@ export const FrostOverlay = memo(function FrostOverlay({ density }: FrostOverlay
 
     const onVisibility = () => {
       hidden = document.hidden;
-      startOrStatic();
+      if (hidden) {
+        window.cancelAnimationFrame(rafId);
+        rafId = 0;
+      } else if (meltEnergy > 0.01 || pointerPos.active) {
+        wakeMeltLoop();
+      }
     };
 
     const onMotion = (e: MediaQueryListEvent) => {
       reducedMotion = e.matches;
-      startOrStatic();
+      if (reducedMotion) {
+        window.cancelAnimationFrame(rafId);
+        rafId = 0;
+        meltEnergy = 0;
+        drawCurrent(false);
+      }
     };
 
     const themeObserver = new MutationObserver(() => {
       readTokens();
       bakeFrostTexture();
-      renderFrame(performance.now() / 1000, !reducedMotion);
+      drawCurrent(false);
     });
     themeObserver.observe(document.documentElement, {
       attributes: true,
@@ -367,9 +362,8 @@ export const FrostOverlay = memo(function FrostOverlay({ density }: FrostOverlay
     document.addEventListener('visibilitychange', onVisibility);
     mediaQuery.addEventListener('change', onMotion);
 
-    startOrStatic();
-
     return () => {
+      redrawRef.current = null;
       window.cancelAnimationFrame(rafId);
       themeObserver.disconnect();
       window.removeEventListener('resize', resize);

@@ -140,7 +140,13 @@ export function App() {
   useEffect(() => {
     const syncTimeOfDay = () => {
       const hour = new Date().getHours();
-      document.documentElement.dataset.theme = hour >= 19 || hour < 6 ? 'night' : 'day';
+      const isNight = hour >= 19 || hour < 6;
+      document.documentElement.dataset.theme = isNight ? 'night' : 'day';
+      const meta = document.getElementById('theme-color-meta');
+      if (meta) {
+        const bg = getComputedStyle(document.documentElement).getPropertyValue('--color-bg').trim();
+        if (bg) meta.setAttribute('content', bg);
+      }
     };
     syncTimeOfDay();
     const clockId = window.setInterval(syncTimeOfDay, 60000);
@@ -321,6 +327,7 @@ export function App() {
   const handleDismissToast = useCallback(() => setToastMessage(null), []);
 
   const currentDecemberDay = useMemo(() => getCurrentDecemberDay(), []);
+  const ledgeVersion = (isSealed ? 1 : 0) + (envelopeClosed ? 2 : 0) + (sharedCardNotice ? 4 : 0);
 
   return (
     <>
@@ -333,6 +340,7 @@ export function App() {
         wind={snowWind}
         warmth={snowWarmth}
         gustTrigger={gustTrigger}
+        ledgeVersion={ledgeVersion}
       />
 
       <FrostOverlay density={snowDensity} />
