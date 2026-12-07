@@ -2,6 +2,8 @@
   position: relative;
   z-index: 15;
   padding-block: var(--space-16);
+  content-visibility: auto;
+  contain-intrinsic-size: auto 420px;
 }
 
 .atmosphere-panel {

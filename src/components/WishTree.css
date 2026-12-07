@@ -4,7 +4,7 @@
     opacity: 1;
   }
   50% {
-    opacity: 0.35;
+    opacity: 0.25;
   }
 }
 
@@ -30,7 +30,7 @@
 
 .wish-tree-grid {
   display: grid;
-  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  grid-template-columns: minmax(0, 0.96fr) minmax(0, 1.04fr);
   align-items: center;
   gap: var(--space-12);
 }
@@ -46,8 +46,8 @@
 .tree-canvas-frame {
   position: relative;
   width: 100%;
-  max-width: 400px;
-  aspect-ratio: 360 / 440;
+  max-width: 410px;
+  aspect-ratio: 360 / 460;
   border-radius: var(--radius-outer);
   border: 1px solid var(--color-on-primary-border);
   background-color: var(--color-primary-deep);
@@ -65,12 +65,28 @@
   opacity: 0.94;
 }
 
+.tree-skirt-shadow {
+  fill: var(--color-primary-deep);
+  opacity: 0.24;
+}
+
 .tree-trunk {
-  fill: var(--color-gold);
+  fill: var(--color-bulb-brass);
+}
+
+.tree-brass-collar {
+  fill: var(--color-gold-bright);
 }
 
 .tree-skirt {
   fill: var(--color-primary);
+}
+
+.tree-skirt-trim {
+  fill: none;
+  stroke: var(--color-gold-bright);
+  stroke-width: 2;
+  stroke-linecap: round;
 }
 
 .tree-tier-deep {
@@ -85,23 +101,93 @@
   fill: var(--color-pine-light);
 }
 
-.tree-frost-tip {
+.tree-bough-snow {
   fill: var(--color-on-primary);
-  opacity: 0.28;
+  opacity: 0.72;
+}
+
+.tree-bough-snow-crown {
+  fill: var(--color-on-primary);
+  opacity: 0.42;
 }
 
 .tree-garland-wire {
   fill: none;
   stroke: var(--color-gold-bright);
-  stroke-width: 1.6;
-  opacity: 0.72;
+  stroke-width: 1.5;
+  stroke-dasharray: 2.5 3.5;
+  stroke-linecap: round;
+  opacity: 0.8;
 }
 
-.tree-fairy-dot {
+.tree-fairy-group {
+  animation: fairyDotTwinkle 2.6s var(--ease-in-out) infinite;
+}
+
+.tree-offscreen .tree-fairy-group {
+  animation-play-state: paused;
+}
+
+.tree-fairy-halo {
+  opacity: 0.34;
+}
+
+.tree-fairy-gold .tree-fairy-halo,
+.tree-fairy-gold .tree-fairy-dot {
+  fill: var(--color-bulb-gold);
+}
+
+.tree-fairy-crimson .tree-fairy-halo,
+.tree-fairy-crimson .tree-fairy-dot {
+  fill: var(--color-bulb-crimson);
+}
+
+.tree-fairy-snow .tree-fairy-halo,
+.tree-fairy-snow .tree-fairy-dot {
   fill: var(--color-gold-glow);
-  animation: fairyDotTwinkle 2.4s var(--ease-in-out) infinite;
 }
 
+/* Miniature holiday gifts under the tree */
+.gift-box-ivory {
+  fill: var(--color-paper);
+}
+.gift-lid-ivory {
+  fill: var(--color-paper-fold);
+}
+.gift-ribbon-crimson {
+  fill: var(--color-paper-crimson);
+}
+.gift-bow-crimson {
+  fill: none;
+  stroke: var(--color-paper-crimson);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+
+.gift-box-crimson {
+  fill: var(--color-primary);
+}
+.gift-lid-crimson {
+  fill: var(--color-bulb-crimson);
+}
+.gift-ribbon-gold {
+  fill: var(--color-gold-bright);
+}
+.gift-bow-gold {
+  fill: none;
+  stroke: var(--color-gold-glow);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+
+.gift-box-pine {
+  fill: var(--color-pine);
+}
+.gift-ribbon-ivory {
+  fill: var(--color-paper);
+}
+
+/* Sculpted brass star topper */
 .tree-star-btn {
   position: absolute;
   top: 5.5%;
@@ -112,7 +198,6 @@
   border: 0;
   border-radius: var(--radius-pill);
   background-color: transparent;
-  color: var(--color-gold-glow);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -131,6 +216,32 @@
   animation: starPop 620ms var(--ease-out);
 }
 
+.tree-star-halo {
+  position: absolute;
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius-pill);
+  background-color: var(--aura-bulb-gold);
+  filter: blur(8px);
+  pointer-events: none;
+}
+
+.tree-star-svg {
+  position: relative;
+  z-index: 2;
+  width: 32px;
+  height: 32px;
+}
+
+.tree-star-outer {
+  fill: var(--color-gold-bright);
+}
+
+.tree-star-inner {
+  fill: var(--color-gold-glow);
+}
+
+/* Glass bauble ornaments with wire hook, gold cap & specular reflection */
 .tree-bauble {
   position: absolute;
   transform: translate(-50%, -50%);
@@ -145,7 +256,6 @@
     box-shadow var(--duration-std) var(--ease-out);
 }
 
-/* Extend touch hit area without enlarging visual bauble (§13) */
 .tree-bauble::after {
   content: '';
   position: absolute;
@@ -178,12 +288,23 @@
   background-color: var(--color-on-primary);
 }
 
+.bauble-hook {
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 4px;
+  height: 5px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-gold-glow);
+}
+
 .bauble-cap {
   position: absolute;
   top: -4px;
   left: 50%;
   transform: translateX(-50%);
-  width: 6px;
+  width: 7px;
   height: 4px;
   border-radius: 2px 2px 0 0;
   background-color: var(--color-gold-glow);
@@ -194,10 +315,11 @@
   top: 4px;
   left: 5px;
   width: 5px;
-  height: 5px;
+  height: 7px;
   border-radius: var(--radius-pill);
-  background-color: var(--color-bulb-snow);
+  background-color: var(--color-bulb-snow-core);
   opacity: 0.72;
+  transform: rotate(-22deg);
 }
 
 .tree-hint {
@@ -226,7 +348,6 @@
   max-width: 44ch;
 }
 
-/* Snow-white porcelain reading card for inspected ornament */
 .ornament-reading-card {
   padding: var(--space-6);
   border-radius: var(--radius-card);

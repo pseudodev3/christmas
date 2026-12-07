@@ -55,11 +55,17 @@ interface VisibleLedge {
 
 const BUCKET_COUNT = 26;
 
-const COUNTS: Record<SnowDensity, number> = {
-  still: 38,
-  gentle: 104,
-  flurry: 195,
+const BASE_COUNTS: Record<SnowDensity, number> = {
+  still: 36,
+  gentle: 100,
+  flurry: 190,
 };
+
+function getTargetFlakeCount(density: SnowDensity, viewportWidth: number): number {
+  const cores = typeof navigator !== 'undefined' ? navigator.hardwareConcurrency || 8 : 8;
+  const scale = viewportWidth < 640 || cores <= 4 ? 0.7 : 1;
+  return Math.max(24, Math.round(BASE_COUNTS[density] * scale));
+}
 
 function createFlake(width: number, height: number, randomY: boolean): Flake {
   const layerRoll = Math.random();
@@ -120,7 +126,6 @@ function createFlake(width: number, height: number, randomY: boolean): Flake {
   };
 }
 
-// Precompute edge taper lookup once (zero Math.pow/Math.sin inside render loop)
 const EDGE_ENVELOPE = Float32Array.from({ length: BUCKET_COUNT }, (_, i) => {
   const t = i / (BUCKET_COUNT - 1);
   return Math.pow(Math.sin(t * Math.PI), 0.65);
@@ -282,15 +287,18 @@ export const SnowCanvas = memo(function SnowCanvas({
   const gustPuffPendingRef = useRef(false);
   const pointerRef = useRef({ x: -999, y: -999, vx: 0, vy: 0, normX: 0 });
   const configRef = useRef({ density, wind, warmth });
+  const wakeLoopRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
     configRef.current = { density, wind, warmth };
+    wakeLoopRef.current?.();
   }, [density, wind, warmth]);
 
   useEffect(() => {
     if (gustTrigger > 0) {
       gustRef.current = 1.2;
       gustPuffPendingRef.current = true;
+      wakeLoopRef.current?.();
     }
   }, [gustTrigger]);
 
@@ -317,6 +325,11 @@ export const SnowCanvas = memo(function SnowCanvas({
     };
     let sprites = {} as Record<FlakeKind, Record<FlakePalette, HTMLCanvasElement>>;
 
+    // Offscreen settled snow layer — redrawn ONLY when a flake lands, on scroll/resize, or theme change
+    const settledBuffer = document.createElement('canvas');
+    const settledCtx = settledBuffer.getContext('2d');
+    let settledDirty = true;
+
     const rebuildThemePalette = () => {
       const styles = getComputedStyle(document.documentElement);
       colors = {
@@ -336,6 +349,7 @@ export const SnowCanvas = memo(function SnowCanvas({
           sprites[k][p] = buildFlakeSprite(k, colors[p], colors.settledOutline, colors.settledGlint);
         }
       }
+      settledDirty = true;
     };
 
     rebuildThemePalette();
@@ -346,7 +360,6 @@ export const SnowCanvas = memo(function SnowCanvas({
 
     let width = window.innerWidth;
     let height = window.innerHeight;
-    // Cap particle canvas DPR to 1.5 for crisp visuals at 44% less GPU fill-rate on 2x/3x screens
     let dpr = Math.min(window.devicePixelRatio || 1, 1.5);
 
     const resize = () => {
@@ -356,7 +369,13 @@ export const SnowCanvas = memo(function SnowCanvas({
       canvas.width = Math.floor(width * dpr);
       canvas.height = Math.floor(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      settledBuffer.width = Math.floor(width * dpr);
+      settledBuffer.height = Math.floor(height * dpr);
+      settledCtx?.setTransform(dpr, 0, 0, dpr, 0, 0);
+
       ledgesDirty = true;
+      settledDirty = true;
     };
 
     const refreshLedges = () => {
@@ -391,17 +410,19 @@ export const SnowCanvas = memo(function SnowCanvas({
         });
       });
       cachedLedges = next;
+      settledDirty = true;
     };
 
     resize();
     refreshLedges();
 
-    let flakes: Flake[] = Array.from({ length: COUNTS[configRef.current.density] }, () =>
-      createFlake(width, height, true)
+    let flakes: Flake[] = Array.from(
+      { length: getTargetFlakeCount(configRef.current.density, width) },
+      () => createFlake(width, height, true)
     );
 
     const syncCount = () => {
-      const target = COUNTS[configRef.current.density];
+      const target = getTargetFlakeCount(configRef.current.density, width);
       if (flakes.length < target) {
         while (flakes.length < target) {
           flakes.push(createFlake(width, height, true));
@@ -437,6 +458,7 @@ export const SnowCanvas = memo(function SnowCanvas({
         buckets[k] = nextVal < cap ? nextVal : cap;
       }
       smoothBuckets(ledge.state);
+      settledDirty = true;
     };
 
     const puffSnowOffLedges = () => {
@@ -456,11 +478,14 @@ export const SnowCanvas = memo(function SnowCanvas({
           spawned += 1;
         }
       }
+      settledDirty = true;
     };
 
-    /* Zero-shadowBlur settled snow rendering (10x faster than Gaussian canvas shadowBlur) */
-    const drawSettledSnow = () => {
-      ctx.lineCap = 'round';
+    const rebuildSettledBuffer = () => {
+      settledDirty = false;
+      if (!settledCtx) return;
+      settledCtx.clearRect(0, 0, width, height);
+      settledCtx.lineCap = 'round';
 
       for (let l = 0; l < cachedLedges.length; l += 1) {
         const ledge = cachedLedges[l];
@@ -474,56 +499,53 @@ export const SnowCanvas = memo(function SnowCanvas({
         }
         if (peak < 0.6) continue;
 
-        // Crisp 2px offset underside shadow (no expensive shadowBlur)
-        ctx.beginPath();
-        ctx.moveTo(ledge.left + 2, baseY + 2);
+        settledCtx.beginPath();
+        settledCtx.moveTo(ledge.left + 2, baseY + 2);
         for (let i = 1; i < BUCKET_COUNT; i += 1) {
           const x = ledge.left + i * stepX;
           const droop = (2.6 + Math.sin(i * 0.75 + lipPhase) * 0.9) * EDGE_ENVELOPE[i];
-          ctx.lineTo(x, baseY + droop);
+          settledCtx.lineTo(x, baseY + droop);
         }
-        ctx.lineTo(ledge.right - 2, baseY + 1);
-        ctx.closePath();
-        ctx.fillStyle = colors.settledShadow;
-        ctx.fill();
+        settledCtx.lineTo(ledge.right - 2, baseY + 1);
+        settledCtx.closePath();
+        settledCtx.fillStyle = colors.settledShadow;
+        settledCtx.fill();
 
-        // Smooth rounded snow pillow body
-        ctx.beginPath();
-        ctx.moveTo(ledge.left, baseY);
+        settledCtx.beginPath();
+        settledCtx.moveTo(ledge.left, baseY);
         for (let i = 0; i < BUCKET_COUNT - 1; i += 1) {
           const x0 = ledge.left + i * stepX;
           const y0 = baseY - buckets[i];
           const x1 = ledge.left + (i + 1) * stepX;
           const y1 = baseY - buckets[i + 1];
-          ctx.quadraticCurveTo(x0, y0, (x0 + x1) * 0.5, (y0 + y1) * 0.5);
+          settledCtx.quadraticCurveTo(x0, y0, (x0 + x1) * 0.5, (y0 + y1) * 0.5);
         }
-        ctx.lineTo(ledge.right, baseY);
+        settledCtx.lineTo(ledge.right, baseY);
 
         for (let i = BUCKET_COUNT - 1; i >= 0; i -= 1) {
           const x = ledge.left + i * stepX;
           const droop = (1.2 + Math.sin(i * 0.75 + lipPhase) * 0.9) * EDGE_ENVELOPE[i];
-          ctx.lineTo(x, baseY + droop);
+          settledCtx.lineTo(x, baseY + droop);
         }
-        ctx.closePath();
+        settledCtx.closePath();
 
-        ctx.fillStyle = colors.settled;
-        ctx.fill();
-        ctx.strokeStyle = colors.settledOutline;
-        ctx.lineWidth = 0.9;
-        ctx.stroke();
+        settledCtx.fillStyle = colors.settled;
+        settledCtx.fill();
+        settledCtx.strokeStyle = colors.settledOutline;
+        settledCtx.lineWidth = 0.9;
+        settledCtx.stroke();
 
-        // Sunlit snow crest highlights
-        ctx.beginPath();
+        settledCtx.beginPath();
         for (let i = 3; i < BUCKET_COUNT - 4; i += 2) {
           if (buckets[i] < 2.2) continue;
           const gx = ledge.left + i * stepX;
           const gy = baseY - buckets[i] + 1.4;
-          ctx.moveTo(gx, gy);
-          ctx.lineTo(gx + stepX * 0.7, gy);
+          settledCtx.moveTo(gx, gy);
+          settledCtx.lineTo(gx + stepX * 0.7, gy);
         }
-        ctx.strokeStyle = colors.settledGlint;
-        ctx.lineWidth = 1.2;
-        ctx.stroke();
+        settledCtx.strokeStyle = colors.settledGlint;
+        settledCtx.lineWidth = 1.2;
+        settledCtx.stroke();
       }
     };
 
@@ -538,8 +560,12 @@ export const SnowCanvas = memo(function SnowCanvas({
         puffSnowOffLedges();
       }
 
+      if (settledDirty) {
+        rebuildSettledBuffer();
+      }
+
       ctx.clearRect(0, 0, width, height);
-      drawSettledSnow();
+      ctx.drawImage(settledBuffer, 0, 0, width, height);
 
       const { density: curDensity, wind: curWind, warmth: curWarmth } = configRef.current;
       const densitySpeed = curDensity === 'still' ? 0 : curDensity === 'flurry' ? 1.55 : 1;
@@ -649,7 +675,6 @@ export const SnowCanvas = memo(function SnowCanvas({
           ctx.drawImage(sprite, -half, -half, f.size, f.size);
           ctx.restore();
         } else {
-          // Fast path: zero ctx.save/restore for non-rotating flakes
           ctx.globalAlpha = f.opacity;
           ctx.drawImage(sprite, f.x - half, f.y - half, f.size, f.size);
         }
@@ -661,8 +686,15 @@ export const SnowCanvas = memo(function SnowCanvas({
     let lastTime = performance.now();
     let hidden = document.hidden;
 
+    const shouldRunLoop = () =>
+      !hidden && !reducedMotion && (configRef.current.density !== 'still' || gustRef.current > 0.01);
+
     const tick = (now: number) => {
-      if (hidden || reducedMotion) return;
+      if (!shouldRunLoop()) {
+        rafId = 0;
+        renderFrame(0, now / 1000, false);
+        return;
+      }
       const dt = Math.min((now - lastTime) / 1000, 0.05);
       lastTime = now;
       renderFrame(dt, now / 1000, true);
@@ -671,18 +703,21 @@ export const SnowCanvas = memo(function SnowCanvas({
 
     const startOrStatic = () => {
       window.cancelAnimationFrame(rafId);
+      rafId = 0;
       ledgesDirty = true;
-      if (reducedMotion) {
-        renderFrame(0, 0, false);
-      } else if (!hidden) {
+      if (shouldRunLoop()) {
         lastTime = performance.now();
         rafId = window.requestAnimationFrame(tick);
+      } else {
+        renderFrame(0, performance.now() / 1000, false);
       }
     };
 
+    wakeLoopRef.current = startOrStatic;
+
     const markLedgesDirty = () => {
       ledgesDirty = true;
-      if (reducedMotion) renderFrame(0, 0, false);
+      if (!shouldRunLoop()) renderFrame(0, performance.now() / 1000, false);
     };
 
     const onPointerMove = (e: PointerEvent) => {
@@ -710,14 +745,13 @@ export const SnowCanvas = memo(function SnowCanvas({
 
     const themeObserver = new MutationObserver(() => {
       rebuildThemePalette();
-      if (reducedMotion) renderFrame(0, 0, false);
+      if (!shouldRunLoop()) renderFrame(0, performance.now() / 1000, false);
     });
     themeObserver.observe(document.documentElement, {
       attributes: true,
       attributeFilter: ['data-theme'],
     });
 
-    // Refresh ledges automatically when React swaps envelope <-> letterpress card
     const domObserver = new MutationObserver(markLedgesDirty);
     const rootEl = document.getElementById('root');
     if (rootEl) {
@@ -733,6 +767,7 @@ export const SnowCanvas = memo(function SnowCanvas({
     startOrStatic();
 
     return () => {
+      wakeLoopRef.current = null;
       window.cancelAnimationFrame(rafId);
       themeObserver.disconnect();
       domObserver.disconnect();

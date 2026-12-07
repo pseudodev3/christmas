@@ -4,6 +4,8 @@
   padding-block: var(--space-12);
   background-color: var(--color-bg);
   border-top: 1px solid var(--color-border);
+  content-visibility: auto;
+  contain-intrinsic-size: auto 160px;
 }
 
 .footer-inner {

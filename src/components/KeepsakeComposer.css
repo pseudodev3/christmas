@@ -15,6 +15,8 @@
   padding-block: var(--section-gap);
   background-color: var(--color-primary);
   color: var(--color-on-primary);
+  content-visibility: auto;
+  contain-intrinsic-size: auto 720px;
 }
 
 .keepsake-grid {
