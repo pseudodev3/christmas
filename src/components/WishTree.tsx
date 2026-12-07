@@ -215,7 +215,8 @@ export const WishTree = memo(function WishTree({
     >
       <div className="container wish-tree-grid">
         <div className="tree-stage">
-          <div className="tree-canvas-frame" data-snow-ledge data-snow-max="12">
+          <div className="tree-frame-shell" data-snow-ledge data-snow-max="12">
+            <div className="tree-canvas-frame">
             <svg
               className="tree-svg"
               viewBox="0 0 360 460"
@@ -404,6 +405,7 @@ export const WishTree = memo(function WishTree({
                 </button>
               );
             })}
+            </div>
           </div>
 
           <p className="tree-hint">

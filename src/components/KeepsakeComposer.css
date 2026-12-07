@@ -197,6 +197,10 @@
   padding-top: var(--space-4);
 }
 
+.envelope-shell {
+  width: 100%;
+}
+
 .holiday-envelope {
   position: relative;
   width: 100%;

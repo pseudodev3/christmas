@@ -6,3 +6,19 @@
   pointer-events: none;
   z-index: 40;
 }
+
+/* Ensure every snow-bearing element can host its zero-lag attached snow-cap canvas */
+[data-snow-ledge] {
+  position: relative;
+}
+
+.snow-cap-canvas {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% - 4px);
+  width: 100%;
+  height: 20px;
+  pointer-events: none;
+  z-index: 4;
+  display: block;
+}

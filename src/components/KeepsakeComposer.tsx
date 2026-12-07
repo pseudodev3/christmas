@@ -300,7 +300,8 @@ export function KeepsakeComposer({
           <div className="keepsake-preview-col">
             {isSealed && envelopeClosed ? (
               <div className="envelope-stage">
-                <div className="holiday-envelope" data-snow-ledge data-snow-max="12">
+                <div className="envelope-shell" data-snow-ledge data-snow-max="12">
+                  <div className="holiday-envelope">
                   <svg
                     className="envelope-flap-svg"
                     viewBox="0 0 460 150"
@@ -333,6 +334,7 @@ export function KeepsakeComposer({
                       </span>
                     </button>
                   </div>
+                </div>
                 </div>
               </div>
             ) : (

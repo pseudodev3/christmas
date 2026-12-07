@@ -43,10 +43,14 @@
   min-width: 0;
 }
 
+.tree-frame-shell {
+  width: 100%;
+  max-width: 410px;
+}
+
 .tree-canvas-frame {
   position: relative;
   width: 100%;
-  max-width: 410px;
   aspect-ratio: 360 / 460;
   border-radius: var(--radius-outer);
   border: 1px solid var(--color-on-primary-border);
