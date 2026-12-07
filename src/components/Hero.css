@@ -1,16 +1,16 @@
 .hero {
   position: relative;
-  z-index: 5;
-  padding-top: var(--space-8);
-  padding-bottom: var(--space-16);
-  min-height: calc(100svh - 92px);
+  z-index: 15;
+  padding-top: var(--space-4);
+  padding-bottom: var(--space-12);
+  min-height: calc(100svh - 136px);
   display: flex;
   align-items: center;
 }
 
 .hero-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
   align-items: center;
   gap: var(--space-12);
 }
@@ -22,17 +22,36 @@
   min-width: 0;
 }
 
-.hero-greeting-note {
+.hero-envelope-banner {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
   margin-bottom: var(--space-4);
-  font-size: var(--text-sm);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-primary-border);
+  background-color: var(--color-primary-soft);
   color: var(--color-primary);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  transition:
+    background-color var(--duration-std) var(--ease-out),
+    transform var(--duration-micro) var(--ease-out);
+}
+
+.hero-envelope-banner:hover {
+  background-color: var(--color-surface);
+}
+
+.hero-envelope-banner:active {
+  transform: scale(0.96);
 }
 
 .hero-title {
   font-size: var(--text-hero);
   line-height: var(--leading-tight);
-  color: var(--color-fg);
-  max-width: 12ch;
+  color: var(--color-primary);
+  max-width: 11ch;
 }
 
 .hero-subtitle {
@@ -46,28 +65,41 @@
 .hero-actions {
   margin-top: var(--space-8);
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-4);
+  gap: var(--space-3);
 }
 
 .hero-countdown {
   margin-top: var(--space-8);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--color-border);
+  width: 100%;
+  max-width: 420px;
 }
 
 .countdown-list {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.countdown-unit {
   display: flex;
-  align-items: baseline;
-  gap: var(--space-6);
+  flex-direction: column-reverse;
+  gap: var(--space-1);
 }
 
 .countdown-unit dd {
-  font-size: var(--text-lg);
-  font-weight: 400;
+  font-family: var(--font-display);
+  font-size: var(--text-display);
+  line-height: 1;
   color: var(--color-fg);
-  letter-spacing: 0.02em;
+}
+
+.countdown-unit dt {
+  font-size: var(--text-xs);
+  color: var(--color-fg-subtle);
 }
 
 .hero-countdown-arrived {
@@ -76,40 +108,16 @@
   color: var(--color-primary);
 }
 
-.hero-countdown-caption {
-  font-size: var(--text-sm);
-  color: var(--color-fg-subtle);
-}
-
 .hero-media {
   min-width: 0;
   display: flex;
-  justify-content: flex-end;
-}
-
-.hero-image-frame {
-  width: 100%;
-  max-width: 440px;
-  aspect-ratio: 3 / 4;
-  max-height: min(68svh, 580px);
-  border-radius: var(--radius-lg);
-  border: 1px solid var(--color-image-outline);
-  overflow: hidden;
-  background-color: var(--color-surface);
-  box-shadow: var(--shadow-lg);
-}
-
-.hero-image {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center 55%;
+  justify-content: center;
 }
 
 @media (max-width: 960px) {
   .hero {
     min-height: auto;
-    padding-top: var(--space-6);
+    padding-top: var(--space-4);
     padding-bottom: var(--space-12);
   }
 
@@ -119,29 +127,12 @@
   }
 
   .hero-title {
-    max-width: 15ch;
-  }
-
-  .hero-media {
-    justify-content: flex-start;
-  }
-
-  .hero-image-frame {
-    max-width: 380px;
-    max-height: 480px;
+    max-width: 14ch;
   }
 }
 
 @media (max-width: 480px) {
   .hero-subtitle {
-    font-size: var(--text-base);
-  }
-
-  .countdown-list {
-    gap: var(--space-4);
-  }
-
-  .countdown-unit dd {
     font-size: var(--text-base);
   }
 }

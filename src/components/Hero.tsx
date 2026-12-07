@@ -1,8 +1,14 @@
 import { useEffect, useState } from 'react';
+import { Gift } from 'lucide-react';
+import type { LightPattern } from './ChristmasLights';
+import { SnowGlobe } from './SnowGlobe';
 import './Hero.css';
 
 interface HeroProps {
+  lightPattern: LightPattern;
   onPrimaryAction: () => void;
+  onTreeAction: () => void;
+  onShakeGlobe: () => void;
   sharedCardNotice?: {
     recipient: string;
     sender: string;
@@ -23,13 +29,7 @@ function getChristmasCountdown(now: Date): CountdownParts {
   const diff = target.getTime() - now.getTime();
 
   if (diff <= 0) {
-    return {
-      days: '00',
-      hours: '00',
-      minutes: '00',
-      seconds: '00',
-      arrived: true,
-    };
+    return { days: '00', hours: '00', minutes: '00', seconds: '00', arrived: true };
   }
 
   const totalSeconds = Math.floor(diff / 1000);
@@ -47,7 +47,13 @@ function getChristmasCountdown(now: Date): CountdownParts {
   };
 }
 
-export function Hero({ onPrimaryAction, sharedCardNotice }: HeroProps) {
+export function Hero({
+  lightPattern,
+  onPrimaryAction,
+  onTreeAction,
+  onShakeGlobe,
+  sharedCardNotice,
+}: HeroProps) {
   const [countdown, setCountdown] = useState<CountdownParts>(() =>
     getChristmasCountdown(new Date())
   );
@@ -64,65 +70,62 @@ export function Hero({ onPrimaryAction, sharedCardNotice }: HeroProps) {
       <div className="container hero-grid">
         <div className="hero-copy">
           {sharedCardNotice && (
-            <p className="hero-greeting-note">
-              A Christmas wish awaits {sharedCardNotice.recipient} from {sharedCardNotice.sender}.
-            </p>
+            <button type="button" className="hero-envelope-banner" onClick={onPrimaryAction}>
+              <Gift size={16} strokeWidth={1.5} aria-hidden="true" />
+              <span>
+                A sealed Christmas card awaits {sharedCardNotice.recipient} from{' '}
+                {sharedCardNotice.sender}
+              </span>
+            </button>
           )}
 
           <h1 id="hero-heading" className="hero-title">
-            Quiet winter, kept by candlelight.
+            Merry Christmas, wrapped in snow.
           </h1>
 
           <p className="hero-subtitle">
-            Wishing you warm light, unhurried evenings, and peaceful Christmas holidays.
+            Shake the snow globe, hang a wish, or seal a Christmas card.
           </p>
 
           <div className="hero-actions">
             <button type="button" className="btn-primary" onClick={onPrimaryAction}>
-              Write a holiday wish
+              Seal a Christmas card
+            </button>
+            <button type="button" className="btn-secondary" onClick={onTreeAction}>
+              Hang a tree wish
             </button>
           </div>
 
           <div className="hero-countdown" aria-live="off">
             <span className="sr-only">Countdown to Christmas Day</span>
             {countdown.arrived ? (
-              <p className="hero-countdown-arrived">Merry Christmas</p>
+              <p className="hero-countdown-arrived">Merry Christmas to all</p>
             ) : (
               <dl className="countdown-list tabular">
                 <div className="countdown-unit">
-                  <dt className="sr-only">Days</dt>
-                  <dd>{countdown.days}d</dd>
+                  <dt>Days</dt>
+                  <dd>{countdown.days}</dd>
                 </div>
                 <div className="countdown-unit">
-                  <dt className="sr-only">Hours</dt>
-                  <dd>{countdown.hours}h</dd>
+                  <dt>Hours</dt>
+                  <dd>{countdown.hours}</dd>
                 </div>
                 <div className="countdown-unit">
-                  <dt className="sr-only">Minutes</dt>
-                  <dd>{countdown.minutes}m</dd>
+                  <dt>Minutes</dt>
+                  <dd>{countdown.minutes}</dd>
                 </div>
                 <div className="countdown-unit">
-                  <dt className="sr-only">Seconds</dt>
-                  <dd>{countdown.seconds}s</dd>
+                  <dt>Seconds</dt>
+                  <dd>{countdown.seconds}</dd>
                 </div>
               </dl>
             )}
-            <p className="hero-countdown-caption">Until Christmas morning</p>
           </div>
         </div>
 
-        <figure className="hero-media">
-          <div className="hero-image-frame">
-            <img
-              src="/images/hero-candlelight.jpg"
-              alt="A lit beeswax taper candle in aged brass beside frosted crystal glassware and snow-dusted spruce branches"
-              className="hero-image"
-              width={896}
-              height={1152}
-              fetchPriority="high"
-            />
-          </div>
-        </figure>
+        <div className="hero-media">
+          <SnowGlobe lightPattern={lightPattern} onShake={onShakeGlobe} />
+        </div>
       </div>
     </section>
   );

@@ -21,7 +21,7 @@
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  z-index: 60;
+  z-index: 90;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -36,7 +36,8 @@
   padding: var(--space-8);
   border-radius: var(--radius-card);
   border: 1px solid var(--color-border-strong);
-  background-color: var(--color-surface);
+  background-color: var(--color-surface-raised);
+  color: var(--color-fg);
   box-shadow: var(--shadow-lg);
   animation: modalPanelIn var(--duration-std) var(--ease-out);
 }
@@ -58,15 +59,16 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
+  width: 34px;
+  height: 34px;
   border-radius: var(--radius-pill);
-  background-color: var(--color-seal);
-  color: var(--color-on-seal);
+  background-color: var(--color-primary);
+  color: var(--color-on-primary);
 }
 
 .modal-date {
   font-size: var(--text-sm);
+  font-weight: 500;
   color: var(--color-primary);
 }
 
@@ -88,7 +90,7 @@
 }
 
 .modal-close:hover {
-  background-color: var(--color-surface-raised);
+  background-color: var(--color-surface);
   color: var(--color-fg);
 }
 
@@ -99,7 +101,7 @@
 .modal-title {
   margin-top: var(--space-6);
   font-size: var(--text-display);
-  color: var(--color-fg);
+  color: var(--color-primary);
 }
 
 .modal-blessing {
@@ -117,6 +119,7 @@
 
 .modal-ritual-label {
   font-size: var(--text-sm);
+  font-weight: 500;
   color: var(--color-fg-subtle);
 }
 

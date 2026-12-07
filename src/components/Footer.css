@@ -1,7 +1,8 @@
 .site-footer {
   position: relative;
-  z-index: 5;
+  z-index: 15;
   padding-block: var(--space-12);
+  background-color: var(--color-bg);
   border-top: 1px solid var(--color-border);
 }
 
@@ -28,7 +29,7 @@
 
 .footer-note {
   font-size: var(--text-sm);
-  color: var(--color-fg-subtle);
+  color: var(--color-fg-muted);
 }
 
 .footer-nav {
@@ -48,5 +49,5 @@
 }
 
 .footer-link:hover {
-  color: var(--color-fg);
+  color: var(--color-primary);
 }

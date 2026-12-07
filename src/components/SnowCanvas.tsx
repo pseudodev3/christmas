@@ -3,7 +3,7 @@ import './SnowCanvas.css';
 
 export type SnowDensity = 'still' | 'gentle' | 'flurry';
 export type SnowWind = 'calm' | 'breeze';
-export type SnowWarmth = 'frost' | 'candlelit';
+export type SnowWarmth = 'frost' | 'crimson-gold';
 
 interface SnowCanvasProps {
   density: SnowDensity;
@@ -16,41 +16,45 @@ interface Flake {
   x: number;
   y: number;
   radius: number;
-  depth: number; // 0.25 (far) to 1.0 (near)
+  depth: number;
   speedY: number;
   driftAmp: number;
   driftPhase: number;
   driftFreq: number;
   opacity: number;
-  warm: boolean;
+  palette: 'frost' | 'crimson' | 'gold' | 'bright';
   crystalline: boolean;
   rotation: number;
   spin: number;
 }
 
 const COUNTS: Record<SnowDensity, number> = {
-  still: 32,
-  gentle: 78,
-  flurry: 150,
+  still: 36,
+  gentle: 92,
+  flurry: 185,
 };
 
 function createFlake(width: number, height: number, randomY: boolean): Flake {
   const depth = 0.25 + Math.random() * 0.75;
-  const radius = depth < 0.5 ? 0.8 + Math.random() * 1.1 : 1.4 + Math.random() * 2.1;
+  const radius = depth < 0.5 ? 1.1 + Math.random() * 1.4 : 1.9 + Math.random() * 2.8;
+  const roll = Math.random();
+  const palette: Flake['palette'] =
+    roll < 0.54 ? 'frost' : roll < 0.76 ? 'bright' : roll < 0.89 ? 'gold' : 'crimson';
+
   return {
     x: Math.random() * width,
-    y: randomY ? Math.random() * height : -12 - Math.random() * 40,
+    y: randomY ? Math.random() * height : -14 - Math.random() * 44,
     radius,
     depth,
-    speedY: (12 + Math.random() * 22) * depth,
-    driftAmp: (8 + Math.random() * 18) * depth,
+    speedY: (16 + Math.random() * 28) * depth,
+    driftAmp: (10 + Math.random() * 20) * depth,
     driftPhase: Math.random() * Math.PI * 2,
-    driftFreq: 0.35 + Math.random() * 0.55,
-    opacity: 0.2 + depth * 0.55,
-    warm: Math.random() < 0.24,
-    crystalline: depth > 0.84 && Math.random() < 0.28,
+    driftFreq: 0.4 + Math.random() * 0.65,
+    opacity: 0.28 + depth * 0.62,
+    palette,
+    crystalline: depth > 0.72 && Math.random() < 0.42,
     rotation: Math.random() * Math.PI,
-    spin: (Math.random() - 0.5) * 0.45,
+    spin: (Math.random() - 0.5) * 0.55,
   };
 }
 
@@ -66,7 +70,7 @@ export function SnowCanvas({ density, wind, warmth, gustTrigger }: SnowCanvasPro
 
   useEffect(() => {
     if (gustTrigger > 0) {
-      gustRef.current = 1.0;
+      gustRef.current = 1.15;
     }
   }, [gustTrigger]);
 
@@ -80,8 +84,12 @@ export function SnowCanvas({ density, wind, warmth, gustTrigger }: SnowCanvasPro
     let reducedMotion = mediaQuery.matches;
 
     const styles = getComputedStyle(document.documentElement);
-    const frostColor = styles.getPropertyValue('--color-snow-frost').trim();
-    const warmColor = styles.getPropertyValue('--color-snow-warm').trim();
+    const colors = {
+      frost: styles.getPropertyValue('--color-snow-frost').trim(),
+      crimson: styles.getPropertyValue('--color-snow-crimson').trim(),
+      bright: styles.getPropertyValue('--color-snow-bright').trim(),
+      gold: styles.getPropertyValue('--color-snow-gold').trim(),
+    };
 
     let width = window.innerWidth;
     let height = window.innerHeight;
@@ -113,12 +121,12 @@ export function SnowCanvas({ density, wind, warmth, gustTrigger }: SnowCanvasPro
       }
     };
 
-    const drawCrystalline = (flake: Flake) => {
+    const drawCrystal = (flake: Flake) => {
       ctx.save();
       ctx.translate(flake.x, flake.y);
       ctx.rotate(flake.rotation);
-      ctx.lineWidth = 0.75;
-      const arm = flake.radius * 1.9;
+      ctx.lineWidth = 0.95;
+      const arm = flake.radius * 2.1;
       ctx.beginPath();
       for (let i = 0; i < 3; i += 1) {
         const angle = (i * Math.PI) / 3;
@@ -136,40 +144,44 @@ export function SnowCanvas({ density, wind, warmth, gustTrigger }: SnowCanvasPro
       ctx.clearRect(0, 0, width, height);
 
       const { density: curDensity, wind: curWind, warmth: curWarmth } = configRef.current;
-      const densitySpeed = curDensity === 'still' ? 0 : curDensity === 'flurry' ? 1.55 : 1;
-      const baseWind = curWind === 'breeze' ? 28 : 7;
+      const densitySpeed = curDensity === 'still' ? 0 : curDensity === 'flurry' ? 1.65 : 1;
+      const baseWind = curWind === 'breeze' ? 32 : 8;
 
       if (animate && gustRef.current > 0.005) {
-        gustRef.current = Math.max(0, gustRef.current - dt * 0.55);
+        gustRef.current = Math.max(0, gustRef.current - dt * 0.52);
       }
 
-      const gustForce = gustRef.current * 140;
-      const pointerWind = pointerXRef.current * 18;
+      const gustForce = gustRef.current * 165;
+      const pointerWind = pointerXRef.current * 22;
 
       for (let i = 0; i < flakes.length; i += 1) {
         const f = flakes[i];
 
         if (animate && densitySpeed > 0) {
           const sway = Math.sin(elapsed * f.driftFreq + f.driftPhase) * f.driftAmp * dt;
-          f.x += ((baseWind + pointerWind + gustForce) * f.depth) * dt + sway;
-          f.y += (f.speedY * densitySpeed + gustForce * 0.16 * f.depth) * dt;
+          f.x += (baseWind + pointerWind + gustForce) * f.depth * dt + sway;
+          f.y += (f.speedY * densitySpeed + gustForce * 0.14 * f.depth) * dt;
           f.rotation += f.spin * dt;
 
-          if (f.y > height + 16) {
+          if (f.y > height + 18) {
             flakes[i] = createFlake(width, height, false);
             continue;
           }
-          if (f.x > width + 20) f.x = -16;
-          if (f.x < -20) f.x = width + 16;
+          if (f.x > width + 22) f.x = -18;
+          if (f.x < -22) f.x = width + 18;
         }
 
-        const useWarm = curWarmth === 'candlelit' && f.warm;
+        const colorKey =
+          curWarmth === 'frost' && (f.palette === 'crimson' || f.palette === 'gold')
+            ? 'frost'
+            : f.palette;
+
         ctx.globalAlpha = f.opacity;
-        ctx.fillStyle = useWarm ? warmColor : frostColor;
-        ctx.strokeStyle = useWarm ? warmColor : frostColor;
+        ctx.fillStyle = colors[colorKey];
+        ctx.strokeStyle = colors[colorKey];
 
         if (f.crystalline) {
-          drawCrystalline(f);
+          drawCrystal(f);
         } else {
           ctx.beginPath();
           ctx.arc(f.x, f.y, f.radius, 0, Math.PI * 2);

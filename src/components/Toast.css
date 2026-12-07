@@ -13,7 +13,7 @@
   position: fixed;
   right: var(--space-6);
   bottom: var(--space-6);
-  z-index: 80;
+  z-index: 100;
   max-width: min(380px, calc(100% - var(--space-8)));
 }
 
@@ -24,7 +24,7 @@
   gap: var(--space-3);
   padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-lg);
-  border: 1px solid var(--color-border-strong);
+  border: 1px solid var(--color-primary-border);
   background-color: var(--color-surface-raised);
   color: var(--color-fg);
   box-shadow: var(--shadow-lg);
@@ -54,8 +54,8 @@
 }
 
 .toast-close:hover {
-  background-color: var(--color-surface-hover);
-  color: var(--color-fg);
+  background-color: var(--color-surface);
+  color: var(--color-primary);
 }
 
 .toast-close:active {

@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { Check, Copy, Flame, Printer, RotateCcw, Star, TreePine } from 'lucide-react';
+import { Check, Copy, Flame, MailOpen, Printer, RotateCcw, Star, TreePine } from 'lucide-react';
 import { SEAL_OPTIONS, type SealOption } from '../data/wishes';
 import { encodeCardToHash, type HolidayCardData } from '../utils/cardCodec';
 import './KeepsakeComposer.css';
@@ -7,9 +7,12 @@ import './KeepsakeComposer.css';
 interface KeepsakeComposerProps {
   draft: HolidayCardData;
   isSealed: boolean;
+  envelopeClosed: boolean;
   linkError: boolean;
   onDraftChange: (next: HolidayCardData) => void;
   onSealed: (card: HolidayCardData, shareUrl: string) => void;
+  onBreakSeal: () => void;
+  onResealPreview: () => void;
   onReset: () => void;
   onNotify: (message: string) => void;
   onDismissLinkError: () => void;
@@ -31,9 +34,12 @@ function SealIcon({ id }: { id: SealOption['id'] }) {
 export function KeepsakeComposer({
   draft,
   isSealed,
+  envelopeClosed,
   linkError,
   onDraftChange,
   onSealed,
+  onBreakSeal,
+  onResealPreview,
   onReset,
   onNotify,
   onDismissLinkError,
@@ -96,7 +102,7 @@ export function KeepsakeComposer({
     try {
       await navigator.clipboard.writeText(url);
       setCopied(true);
-      onNotify('Private card link copied to your clipboard.');
+      onNotify('Private wax-sealed card link copied.');
     } catch {
       onNotify('Copy the address bar URL to share this holiday card.');
     }
@@ -110,23 +116,27 @@ export function KeepsakeComposer({
   const errorCount = Object.values(errors).filter(Boolean).length;
 
   return (
-    <section id="keepsake" className="keepsake-section" aria-labelledby="keepsake-heading">
+    <section
+      id="keepsake"
+      className="keepsake-section on-crimson"
+      aria-labelledby="keepsake-heading"
+    >
       <div className="container">
         <div className="keepsake-grid">
           <div className="keepsake-form-col">
-            <h2 id="keepsake-heading" className="section-title">
-              Compose a holiday card
+            <h2 id="keepsake-heading" className="keepsake-title">
+              Seal a Christmas card
             </h2>
-            <p className="section-subtitle">
-              Seal a personal Christmas wish and share a private link with someone you love.
+            <p className="keepsake-subtitle">
+              Write a personal holiday wish, press the crimson wax seal, and send a private envelope link.
             </p>
 
             {linkError && (
               <div className="keepsake-alert" role="alert">
-                <p>That shared card link was incomplete. You can write a fresh holiday wish below.</p>
+                <p>That shared card link was incomplete. Write a fresh holiday wish below.</p>
                 <button
                   type="button"
-                  className="btn-secondary"
+                  className="btn-secondary-crimson"
                   onClick={onDismissLinkError}
                 >
                   Dismiss
@@ -171,7 +181,7 @@ export function KeepsakeComposer({
               <div className="field-group">
                 <div className="field-label-row">
                   <label htmlFor="wish-message" className="field-label">
-                    Your wish
+                    Your Christmas wish
                   </label>
                   <span className="field-counter tabular" aria-live="off">
                     {draft.message.length} / {MAX_MESSAGE_LEN}
@@ -194,7 +204,7 @@ export function KeepsakeComposer({
                   </p>
                 ) : (
                   <p id="wish-message-help" className="field-help">
-                    Write your own greeting or pick one from the December ledger above.
+                    Write your own note or choose one from the December advent doors.
                   </p>
                 )}
               </div>
@@ -242,15 +252,19 @@ export function KeepsakeComposer({
               </fieldset>
 
               <div className="form-actions">
-                <button type="submit" className="btn-primary" disabled={isSealing}>
-                  {isSealing ? 'Sealing card...' : isSealed ? 'Update sealed card' : 'Seal holiday card'}
+                <button type="submit" className="btn-ivory" disabled={isSealing}>
+                  {isSealing
+                    ? 'Pressing wax seal...'
+                    : isSealed
+                      ? 'Update sealed envelope'
+                      : 'Seal holiday card'}
                 </button>
 
                 {isSealed && (
                   <>
                     <button
                       type="button"
-                      className="btn-secondary"
+                      className="btn-secondary-crimson"
                       onClick={() => void handleCopyLink()}
                     >
                       <span className="icon-swap" aria-hidden="true">
@@ -265,15 +279,15 @@ export function KeepsakeComposer({
                           className={`icon-layer ${copied ? 'is-hidden' : 'is-visible'}`}
                         />
                       </span>
-                      <span>{copied ? 'Link copied' : 'Copy link'}</span>
+                      <span>{copied ? 'Link copied' : 'Copy share link'}</span>
                     </button>
 
-                    <button type="button" className="btn-secondary" onClick={handlePrint}>
+                    <button type="button" className="btn-secondary-crimson" onClick={handlePrint}>
                       <Printer size={15} strokeWidth={1.5} aria-hidden="true" />
                       <span>Print</span>
                     </button>
 
-                    <button type="button" className="btn-secondary" onClick={onReset}>
+                    <button type="button" className="btn-secondary-crimson" onClick={onReset}>
                       <RotateCcw size={15} strokeWidth={1.5} aria-hidden="true" />
                       <span>Start fresh</span>
                     </button>
@@ -284,46 +298,97 @@ export function KeepsakeComposer({
           </div>
 
           <div className="keepsake-preview-col">
-            <div className={`letterpress-card ${isSealed ? 'letterpress-card-sealed' : ''}`}>
-              <div className="letterpress-inner">
-                <div className="letterpress-top">
-                  <span className="letterpress-house">Maison Hiver</span>
-                  <span className="letterpress-year tabular">December 2026</span>
-                </div>
-
-                {hasContent ? (
-                  <div className="letterpress-body">
-                    <p className="letterpress-salutation">
-                      {draft.to.trim() ? `Dearest ${draft.to.trim()},` : 'Dearest friend,'}
-                    </p>
-                    <p className="letterpress-message">
-                      {draft.message.trim() ||
-                        'Wishing you quiet light, warm company, and a peaceful Christmas.'}
-                    </p>
-                    {draft.from.trim() && (
-                      <p className="letterpress-signature">Warmly, {draft.from.trim()}</p>
-                    )}
-                  </div>
-                ) : (
-                  <div className="letterpress-empty">
-                    <p className="letterpress-empty-heading">Your keepsake awaits</p>
-                    <p className="letterpress-empty-body">
-                      Begin typing on the left to watch your Christmas greeting take shape in letterpress.
-                    </p>
-                  </div>
-                )}
-
-                <div className="letterpress-footer">
-                  <span className="letterpress-inscription">{activeSeal.inscription}</span>
-                  <span
-                    className={`wax-seal ${isSealed ? 'wax-seal-pressed' : ''}`}
-                    aria-label={`${activeSeal.label} wax seal`}
+            {isSealed && envelopeClosed ? (
+              <div className="envelope-stage">
+                <div className="holiday-envelope">
+                  <svg
+                    className="envelope-flap-svg"
+                    viewBox="0 0 460 150"
+                    preserveAspectRatio="none"
+                    aria-hidden="true"
                   >
-                    <SealIcon id={activeSeal.id} />
-                  </span>
+                    <polygon points="0,0 460,0 230,136" className="envelope-flap-fill" />
+                    <polyline points="0,0 230,136 460,0" className="envelope-flap-seam" />
+                  </svg>
+
+                  <div className="envelope-front-content">
+                    <span className="envelope-house">Maison Noël</span>
+                    <p className="envelope-recipient">For {draft.to.trim() || 'someone dear'}</p>
+                    {draft.from.trim() && (
+                      <p className="envelope-sender">Sent with warmth by {draft.from.trim()}</p>
+                    )}
+
+                    <button
+                      type="button"
+                      className="envelope-seal-btn"
+                      onClick={onBreakSeal}
+                      aria-label="Break the wax seal to open this Christmas card"
+                    >
+                      <span className="envelope-wax-circle" aria-hidden="true">
+                        <SealIcon id={activeSeal.id} />
+                      </span>
+                      <span className="envelope-open-label">
+                        <MailOpen size={15} strokeWidth={1.5} aria-hidden="true" />
+                        <span>Break wax seal to open</span>
+                      </span>
+                    </button>
+                  </div>
                 </div>
               </div>
-            </div>
+            ) : (
+              <div className="letterpress-wrap">
+                <div className={`letterpress-card ${isSealed ? 'letterpress-card-unfolded' : ''}`}>
+                  <div className="letterpress-inner">
+                    <div className="letterpress-top">
+                      <span className="letterpress-house">Maison Noël</span>
+                      <span className="letterpress-year tabular">December 2026</span>
+                    </div>
+
+                    {hasContent ? (
+                      <div className="letterpress-body">
+                        <p className="letterpress-salutation">
+                          {draft.to.trim() ? `Dearest ${draft.to.trim()},` : 'Dearest friend,'}
+                        </p>
+                        <p className="letterpress-message">
+                          {draft.message.trim() ||
+                            'Wishing you snow on the rooftops, candlelight indoors, and a joyful Christmas.'}
+                        </p>
+                        {draft.from.trim() && (
+                          <p className="letterpress-signature">Warmly, {draft.from.trim()}</p>
+                        )}
+                      </div>
+                    ) : (
+                      <div className="letterpress-empty">
+                        <p className="letterpress-empty-heading">Your keepsake awaits</p>
+                        <p className="letterpress-empty-body">
+                          Begin typing on the left to watch your embossed Christmas card take shape.
+                        </p>
+                      </div>
+                    )}
+
+                    <div className="letterpress-footer">
+                      <span className="letterpress-inscription">{activeSeal.inscription}</span>
+                      <span
+                        className="wax-seal"
+                        aria-label={`${activeSeal.label} wax seal`}
+                      >
+                        <SealIcon id={activeSeal.id} />
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                {isSealed && (
+                  <button
+                    type="button"
+                    className="btn-secondary-crimson reseal-btn"
+                    onClick={onResealPreview}
+                  >
+                    Preview sealed envelope
+                  </button>
+                )}
+              </div>
+            )}
           </div>
         </div>
       </div>

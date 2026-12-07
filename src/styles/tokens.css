@@ -1,54 +1,76 @@
-/* Maison Hiver — Single Source of Truth Design Tokens
- * Strict Floor Rule §3.1: No literal colour or font-family past this file.
- * Strict Colour Rule §6: Deep pine-charcoal neutrals + 2 seasonal accents, zero linear gradients.
+/* Maison Noël — Soft-Luxury Snow-White & Velvet Crimson Design Tokens
+ * Strict Floor §3.1: Every colour and font lives exclusively here.
+ * Strict Colour §6: Warm snow-white neutrals (never pure #fff/#000) + holly crimson + fairy-light gold + spruce pine; zero linear gradients.
  */
 
 :root {
-  /* Neutrals — deep nocturnal pine-charcoal & warm frosted alabaster */
-  --color-bg: #0D1412;
-  --color-surface: #141E1B;
-  --color-surface-raised: #1B2723;
-  --color-surface-hover: #21302B;
-  --color-backdrop: rgba(8, 13, 11, 0.78);
+  /* Snow-white frosted alabaster & porcelain surfaces */
+  --color-bg: #FAF6F0;
+  --color-surface: #F3ECE2;
+  --color-surface-raised: #FDFBF7;
+  --color-surface-hover: #ECE2D5;
+  --color-backdrop: rgba(30, 14, 18, 0.72);
 
-  /* Letterpress parchment exclusively for the keepsake greeting card preview */
-  --color-parchment: #EFE8DC;
-  --color-parchment-border: rgba(22, 32, 28, 0.14);
-  --color-ink: #16201C;
-  --color-ink-muted: #4C5651;
+  /* Ink on snow-white surfaces (WCAG AAA contrast verified) */
+  --color-fg: #1F1417;
+  --color-fg-muted: #5A4B4E;
+  --color-fg-subtle: #78676A;
 
-  /* Foreground text on nocturnal surfaces (WCAG AAA contrast verified) */
-  --color-fg: #F3EDE2;
-  --color-fg-muted: #B6AFA2;
-  --color-fg-subtle: #979084;
+  /* Structural hairline borders & image outlines (§8 light mode pure black 10%) */
+  --color-border: rgba(31, 20, 23, 0.11);
+  --color-border-strong: rgba(31, 20, 23, 0.22);
+  --color-image-outline: oklch(0 0 0 / 0.10);
 
-  /* Structural hairline borders & image outline (§8 dark mode pure white at 10%) */
-  --color-border: rgba(243, 237, 226, 0.12);
-  --color-border-strong: rgba(243, 237, 226, 0.24);
-  --color-image-outline: oklch(1 0 0 / 0.12);
+  /* Accent 1: Velvet Holly Crimson (primary CTA, festive bands, wax seals) */
+  --color-primary: #8E1726;
+  --color-primary-hover: #771220;
+  --color-primary-active: #620D19;
+  --color-primary-deep: #6A101C;
+  --color-primary-soft: rgba(142, 23, 38, 0.08);
+  --color-primary-border: rgba(142, 23, 38, 0.26);
+  --color-on-primary: #FAF6F0;
+  --color-on-primary-muted: #EDD9DC;
+  --color-on-primary-border: rgba(250, 246, 240, 0.22);
+  --color-on-primary-surface: rgba(250, 246, 240, 0.10);
 
-  /* Accent 1: Antique champagne gold (primary action & candlelit focal) */
-  --color-primary: #D4B483;
-  --color-primary-hover: #DFC397;
-  --color-primary-active: #C3A16E;
-  --color-on-primary: #0D1412;
-  --color-primary-soft: rgba(212, 180, 131, 0.12);
+  /* Accent 2: Fairy-Light Warm Brass Gold */
+  --color-gold: #B67D24;
+  --color-gold-bright: #E5B454;
+  --color-gold-glow: #FFE29A;
+  --color-gold-soft: rgba(182, 125, 36, 0.12);
 
-  /* Accent 2: Mulled claret (botanical wax seal & Christmas Eve 24) */
-  --color-seal: #7A2E3A;
-  --color-seal-hover: #8C3644;
-  --color-on-seal: #F3EDE2;
-  --color-seal-soft: rgba(122, 46, 58, 0.24);
+  /* Accent 3: Nordic Spruce Pine (garland wire, tree boughs, wreath) */
+  --color-pine: #1E4432;
+  --color-pine-deep: #132C20;
+  --color-pine-light: #2D6048;
 
-  /* Semantic state tones (AA+ contrast on --color-surface) */
-  --color-error: #E58C8A;
-  --color-error-surface: rgba(229, 140, 138, 0.12);
-  --color-success: #8EC7A4;
-  --color-success-surface: rgba(142, 199, 164, 0.12);
+  /* Fairy light bulb palette */
+  --color-bulb-crimson: #D92638;
+  --color-bulb-gold: #F5B841;
+  --color-bulb-snow: #FFF7E4;
+  --color-bulb-pine: #2E8B57;
+  --color-bulb-off: #C5B9B2;
 
-  /* Snow canvas particle tones (read by SnowCanvas via getComputedStyle) */
-  --color-snow-frost: rgba(243, 237, 226, 0.85);
-  --color-snow-warm: rgba(212, 180, 131, 0.72);
+  /* Snow globe interior nocturnal sanctuary tones */
+  --color-globe-sky: #162421;
+  --color-globe-sky-deep: #0E1816;
+  --color-globe-glass-rim: rgba(255, 252, 245, 0.72);
+  --color-globe-glass-shine: rgba(255, 255, 255, 0.34);
+  --color-globe-snow-drift: #F7F2EA;
+  --color-globe-chalet: #8E1726;
+  --color-globe-window: #FFD97D;
+
+  /* Snow canvas particle tones (visible on both snow-white and crimson) */
+  --color-snow-frost: rgba(164, 178, 192, 0.78);
+  --color-snow-crimson: rgba(142, 23, 38, 0.34);
+  --color-snow-bright: rgba(252, 249, 244, 0.94);
+  --color-snow-gold: rgba(229, 180, 84, 0.72);
+
+  /* Semantic state tones (AA+ contrast) */
+  --color-error: #A61C28;
+  --color-error-surface: rgba(166, 28, 40, 0.08);
+  --color-success: #1E5A3C;
+  --color-success-surface: rgba(30, 90, 60, 0.10);
 
   /* Typography — 2 families max (§5) */
   --font-display: 'Instrument Serif', Georgia, serif;
@@ -60,12 +82,12 @@
   --text-base: 1rem;
   --text-lg: 1.25rem;
   --text-xl: 1.5rem;
-  --text-display: clamp(2rem, 3.2vw, 2.75rem);
-  --text-hero: clamp(2.85rem, 5.2vw, 4.5rem);
+  --text-display: clamp(2.1rem, 3.4vw, 3rem);
+  --text-hero: clamp(2.9rem, 5.4vw, 4.75rem);
 
   /* Leading & tracking */
-  --leading-tight: 1.08;
-  --leading-heading: 1.18;
+  --leading-tight: 1.05;
+  --leading-heading: 1.15;
   --leading-body: 1.55;
   --tracking-heading: -0.02em;
   --tracking-body: 0em;
@@ -89,12 +111,17 @@
   --radius-outer: 24px;
   --radius-pill: 9999px;
 
-  /* Elevation shadows (§8 — sparingly, layered) */
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.24);
-  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.32);
-  --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.44);
+  /* Elevation shadows (§8 — refined, warm) */
+  --shadow-sm: 0 1px 2px rgba(31, 20, 23, 0.06);
+  --shadow-md: 0 6px 18px rgba(31, 20, 23, 0.09);
+  --shadow-lg: 0 16px 40px rgba(31, 20, 23, 0.14);
+  --shadow-crimson: 0 14px 36px rgba(106, 16, 28, 0.24);
+  --shadow-bulb-crimson: 0 0 16px rgba(217, 38, 56, 0.72);
+  --shadow-bulb-gold: 0 0 18px rgba(245, 184, 65, 0.84);
+  --shadow-bulb-snow: 0 0 16px rgba(255, 226, 154, 0.88);
+  --shadow-bulb-pine: 0 0 14px rgba(46, 139, 87, 0.65);
 
-  /* Layout invariants (§4, §7) */
+  /* Layout invariants */
   --container-max: 1200px;
   --gutter: var(--space-8);
   --section-gap: var(--space-24);

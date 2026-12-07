@@ -6,22 +6,22 @@ export function Footer() {
       <div className="container footer-inner">
         <div className="footer-brand-block">
           <a href="#top" className="footer-brand">
-            Maison Hiver
+            Maison Noël
           </a>
           <p className="footer-note">
-            Warm wishes for Christmas and the quiet days of winter.
+            Merry Christmas and warm winter wishes to you and yours.
           </p>
         </div>
 
         <nav className="footer-nav" aria-label="Footer">
+          <a href="#wish-tree" className="footer-link">
+            Wish tree
+          </a>
           <a href="#advent" className="footer-link">
             Advent
           </a>
-          <a href="#evening" className="footer-link">
-            Evening
-          </a>
           <a href="#atmosphere" className="footer-link">
-            Atmosphere
+            Music & snow
           </a>
           <a href="#keepsake" className="footer-link">
             Keepsake

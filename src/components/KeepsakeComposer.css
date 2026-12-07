@@ -1,8 +1,20 @@
+@keyframes cardUnfold {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
 .keepsake-section {
   position: relative;
-  z-index: 5;
+  z-index: 15;
   padding-block: var(--section-gap);
-  border-top: 1px solid var(--color-border);
+  background-color: var(--color-primary);
+  color: var(--color-on-primary);
 }
 
 .keepsake-grid {
@@ -17,6 +29,18 @@
   min-width: 0;
 }
 
+.keepsake-title {
+  font-size: var(--text-display);
+  color: var(--color-on-primary);
+}
+
+.keepsake-subtitle {
+  margin-top: var(--space-3);
+  font-size: var(--text-base);
+  color: var(--color-on-primary-muted);
+  max-width: 44ch;
+}
+
 .keepsake-alert {
   margin-top: var(--space-6);
   padding: var(--space-4);
@@ -26,9 +50,9 @@
   justify-content: space-between;
   gap: var(--space-4);
   border-radius: var(--radius-lg);
-  border: 1px solid var(--color-error);
-  background-color: var(--color-error-surface);
-  color: var(--color-fg);
+  border: 1px solid var(--color-gold-glow);
+  background-color: var(--color-primary-deep);
+  color: var(--color-on-primary);
   font-size: var(--text-sm);
 }
 
@@ -42,9 +66,9 @@
 .form-summary-error {
   padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-md);
-  border: 1px solid var(--color-error);
-  background-color: var(--color-error-surface);
-  color: var(--color-error);
+  border: 1px solid var(--color-gold-glow);
+  background-color: var(--color-primary-deep);
+  color: var(--color-gold-glow);
   font-size: var(--text-sm);
 }
 
@@ -64,12 +88,12 @@
 .field-label {
   font-size: var(--text-sm);
   font-weight: 500;
-  color: var(--color-fg);
+  color: var(--color-on-primary);
 }
 
 .field-counter {
   font-size: var(--text-xs);
-  color: var(--color-fg-subtle);
+  color: var(--color-on-primary-muted);
 }
 
 .field-input,
@@ -78,14 +102,12 @@
   min-height: var(--hit-min);
   padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-md);
-  border: 1px solid var(--color-border-strong);
-  background-color: var(--color-surface);
-  color: var(--color-fg);
+  border: 1px solid var(--color-on-primary-border);
+  background-color: var(--color-primary-deep);
+  color: var(--color-on-primary);
   font-size: var(--text-base);
   line-height: var(--leading-body);
-  transition:
-    border-color var(--duration-std) var(--ease-out),
-    background-color var(--duration-std) var(--ease-out);
+  transition: border-color var(--duration-std) var(--ease-out);
 }
 
 .field-textarea {
@@ -94,28 +116,24 @@
 }
 
 .field-input:hover,
-.field-textarea:hover {
-  border-color: var(--color-fg-muted);
-}
-
+.field-textarea:hover,
 .field-input:focus-visible,
 .field-textarea:focus-visible {
-  border-color: var(--color-primary);
-  background-color: var(--color-surface-raised);
+  border-color: var(--color-gold-glow);
 }
 
 .field-input-error {
-  border-color: var(--color-error);
+  border-color: var(--color-gold-glow);
 }
 
 .field-help {
   font-size: var(--text-xs);
-  color: var(--color-fg-subtle);
+  color: var(--color-on-primary-muted);
 }
 
 .field-error {
   font-size: var(--text-xs);
-  color: var(--color-error);
+  color: var(--color-gold-glow);
 }
 
 .seal-fieldset {
@@ -138,20 +156,19 @@
   min-height: var(--hit-min);
   padding: var(--space-2) var(--space-4);
   border-radius: var(--radius-md);
-  border: 1px solid var(--color-border-strong);
-  background-color: var(--color-surface);
-  color: var(--color-fg-muted);
+  border: 1px solid var(--color-on-primary-border);
+  background-color: var(--color-primary-deep);
+  color: var(--color-on-primary-muted);
   font-size: var(--text-sm);
   transition:
-    background-color var(--duration-std) var(--ease-out),
     border-color var(--duration-std) var(--ease-out),
     color var(--duration-std) var(--ease-out),
     transform var(--duration-micro) var(--ease-out);
 }
 
 .seal-chip:hover {
-  background-color: var(--color-surface-raised);
-  color: var(--color-fg);
+  color: var(--color-on-primary);
+  border-color: var(--color-on-primary);
 }
 
 .seal-chip:active {
@@ -159,9 +176,8 @@
 }
 
 .seal-chip-selected {
-  border-color: var(--color-primary);
-  background-color: var(--color-primary-soft);
-  color: var(--color-primary);
+  border-color: var(--color-gold-glow);
+  color: var(--color-on-primary);
 }
 
 .form-actions {
@@ -172,25 +188,142 @@
   padding-top: var(--space-2);
 }
 
-/* Live Letterpress Keepsake Preview — Concentric radii (§8): 16px outer = 8px inner + 8px padding */
+/* Sealed Envelope Reveal Stage */
+.envelope-stage {
+  display: flex;
+  justify-content: center;
+  padding-top: var(--space-4);
+}
+
+.holiday-envelope {
+  position: relative;
+  width: 100%;
+  min-height: 440px;
+  border-radius: var(--radius-card);
+  border: 1px solid var(--color-border-strong);
+  background-color: var(--color-surface-raised);
+  color: var(--color-fg);
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+.envelope-flap-svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 156px;
+}
+
+.envelope-flap-fill {
+  fill: var(--color-surface);
+}
+
+.envelope-flap-seam {
+  fill: none;
+  stroke: var(--color-border-strong);
+  stroke-width: 1.5;
+}
+
+.envelope-front-content {
+  position: relative;
+  z-index: 2;
+  padding: var(--space-12) var(--space-8) var(--space-8);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--space-3);
+}
+
+.envelope-house {
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  color: var(--color-primary);
+}
+
+.envelope-recipient {
+  font-family: var(--font-display);
+  font-size: var(--text-display);
+  color: var(--color-fg);
+  overflow-wrap: break-word;
+}
+
+.envelope-sender {
+  font-size: var(--text-sm);
+  color: var(--color-fg-muted);
+}
+
+.envelope-seal-btn {
+  margin-top: var(--space-4);
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-6);
+  border: 0;
+  border-radius: var(--radius-lg);
+  background-color: transparent;
+  color: var(--color-primary);
+  transition: transform var(--duration-std) var(--ease-out);
+}
+
+.envelope-seal-btn:hover {
+  transform: translateY(-2px);
+}
+
+.envelope-seal-btn:active {
+  transform: scale(0.96);
+}
+
+.envelope-wax-circle {
+  width: 64px;
+  height: 64px;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-primary);
+  color: var(--color-gold-glow);
+  border: 2px solid var(--color-gold-bright);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--shadow-crimson);
+}
+
+.envelope-open-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+
+/* Open Snow-White Cotton Letterpress Card — Concentric radii (§8): 16px = 8px + 8px */
+.letterpress-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
 .letterpress-card {
   padding: var(--space-2);
   border-radius: var(--radius-card);
-  background-color: var(--color-parchment);
-  color: var(--color-ink);
+  background-color: var(--color-surface-raised);
+  color: var(--color-fg);
   box-shadow: var(--shadow-lg);
-  transition: transform var(--duration-emphasis) var(--ease-out);
 }
 
-.letterpress-card-sealed {
-  transform: translateY(-2px);
+.letterpress-card-unfolded {
+  animation: cardUnfold var(--duration-emphasis) var(--ease-out);
 }
 
 .letterpress-inner {
   min-height: 440px;
   padding: var(--space-8);
   border-radius: var(--radius-md);
-  border: 1px solid var(--color-parchment-border);
+  border: 1px solid var(--color-primary-border);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -203,18 +336,18 @@
   justify-content: space-between;
   gap: var(--space-4);
   padding-bottom: var(--space-4);
-  border-bottom: 1px solid var(--color-parchment-border);
+  border-bottom: 1px solid var(--color-border);
 }
 
 .letterpress-house {
   font-family: var(--font-display);
   font-size: var(--text-xl);
-  color: var(--color-ink);
+  color: var(--color-primary);
 }
 
 .letterpress-year {
   font-size: var(--text-xs);
-  color: var(--color-ink-muted);
+  color: var(--color-fg-subtle);
 }
 
 .letterpress-body {
@@ -227,14 +360,14 @@
   font-family: var(--font-display);
   font-size: var(--text-display);
   line-height: var(--leading-heading);
-  color: var(--color-ink);
+  color: var(--color-primary);
   overflow-wrap: break-word;
 }
 
 .letterpress-message {
   font-size: var(--text-lg);
   line-height: var(--leading-body);
-  color: var(--color-ink);
+  color: var(--color-fg);
   white-space: pre-wrap;
   overflow-wrap: break-word;
 }
@@ -243,7 +376,7 @@
   margin-top: var(--space-2);
   font-family: var(--font-display);
   font-size: var(--text-xl);
-  color: var(--color-ink-muted);
+  color: var(--color-fg-muted);
   overflow-wrap: break-word;
 }
 
@@ -257,12 +390,12 @@
 .letterpress-empty-heading {
   font-family: var(--font-display);
   font-size: var(--text-xl);
-  color: var(--color-ink);
+  color: var(--color-primary);
 }
 
 .letterpress-empty-body {
   font-size: var(--text-base);
-  color: var(--color-ink-muted);
+  color: var(--color-fg-muted);
   max-width: 34ch;
 }
 
@@ -272,29 +405,29 @@
   justify-content: space-between;
   gap: var(--space-4);
   padding-top: var(--space-4);
-  border-top: 1px solid var(--color-parchment-border);
+  border-top: 1px solid var(--color-border);
 }
 
 .letterpress-inscription {
   font-size: var(--text-sm);
-  color: var(--color-ink-muted);
+  color: var(--color-fg-muted);
 }
 
 .wax-seal {
   width: 44px;
   height: 44px;
   border-radius: var(--radius-pill);
-  background-color: var(--color-seal);
-  color: var(--color-on-seal);
+  background-color: var(--color-primary);
+  color: var(--color-gold-glow);
+  border: 1.5px solid var(--color-gold-bright);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   box-shadow: var(--shadow-sm);
-  transition: transform var(--duration-emphasis) var(--ease-out);
 }
 
-.wax-seal-pressed {
-  transform: scale(1.06);
+.reseal-btn {
+  align-self: flex-start;
 }
 
 @media (max-width: 900px) {

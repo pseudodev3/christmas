@@ -1,0 +1,193 @@
+@keyframes lightTwinkle {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.62;
+    transform: scale(0.94);
+  }
+}
+
+@keyframes lightCascade {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(0.92);
+  }
+  35% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+}
+
+@keyframes lightWarmBreathe {
+  0%,
+  100% {
+    opacity: 0.96;
+  }
+  50% {
+    opacity: 0.78;
+  }
+}
+
+@keyframes bulbSwing {
+  0% {
+    transform: translateX(-50%) rotate(0deg);
+  }
+  25% {
+    transform: translateX(-50%) rotate(16deg);
+  }
+  55% {
+    transform: translateX(-50%) rotate(-12deg);
+  }
+  80% {
+    transform: translateX(-50%) rotate(5deg);
+  }
+  100% {
+    transform: translateX(-50%) rotate(0deg);
+  }
+}
+
+.lights-strand {
+  position: sticky;
+  top: 0;
+  z-index: 45;
+  width: 100%;
+  height: 52px;
+  pointer-events: none;
+  user-select: none;
+}
+
+.lights-wire-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 52px;
+}
+
+.lights-wire-path {
+  fill: none;
+  stroke: var(--color-pine-deep);
+  stroke-width: 2.2;
+}
+
+.lights-wire-garland {
+  fill: none;
+  stroke: var(--color-pine);
+  stroke-width: 4.5;
+  stroke-dasharray: 2 7;
+  stroke-linecap: round;
+  opacity: 0.72;
+}
+
+.lights-bulb-layer {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.light-socket-btn {
+  position: absolute;
+  transform: translateX(-50%);
+  transform-origin: top center;
+  width: 34px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background-color: transparent;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: auto;
+  border-radius: var(--radius-md);
+}
+
+.light-socket-btn:active {
+  transform: translateX(-50%) scale(0.96);
+}
+
+.light-is-swinging {
+  animation: bulbSwing 620ms var(--ease-out);
+}
+
+.light-cap {
+  width: 7px;
+  height: 6px;
+  border-radius: 2px 2px 1px 1px;
+  background-color: var(--color-pine-deep);
+}
+
+.light-glass {
+  position: relative;
+  width: 12px;
+  height: 18px;
+  border-radius: 50% 50% 55% 55% / 38% 38% 62% 62%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition:
+    opacity var(--duration-std) var(--ease-out),
+    transform var(--duration-std) var(--ease-out),
+    background-color var(--duration-std) var(--ease-out);
+}
+
+.light-filament {
+  width: 4px;
+  height: 7px;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-bulb-snow);
+  opacity: 0.75;
+}
+
+.light-tone-crimson.light-is-lit .light-glass {
+  background-color: var(--color-bulb-crimson);
+  box-shadow: var(--shadow-bulb-crimson);
+}
+
+.light-tone-gold.light-is-lit .light-glass {
+  background-color: var(--color-bulb-gold);
+  box-shadow: var(--shadow-bulb-gold);
+}
+
+.light-tone-snow.light-is-lit .light-glass {
+  background-color: var(--color-bulb-snow);
+  box-shadow: var(--shadow-bulb-snow);
+  border: 1px solid var(--color-gold-soft);
+}
+
+.light-tone-pine.light-is-lit .light-glass {
+  background-color: var(--color-bulb-pine);
+  box-shadow: var(--shadow-bulb-pine);
+}
+
+.light-is-off .light-glass {
+  background-color: var(--color-bulb-off);
+  box-shadow: none;
+  opacity: 0.55;
+}
+
+.light-is-off .light-filament {
+  opacity: 0.15;
+}
+
+.lights-pattern-twinkle .light-is-lit .light-glass {
+  animation: lightTwinkle 2.8s var(--ease-in-out) infinite;
+  animation-delay: inherit;
+}
+
+.lights-pattern-cascade .light-is-lit .light-glass {
+  animation: lightCascade 1.9s var(--ease-in-out) infinite;
+  animation-delay: inherit;
+}
+
+.lights-pattern-warm .light-is-lit .light-glass {
+  animation: lightWarmBreathe 4.2s var(--ease-in-out) infinite;
+}
+
+@media (max-width: 767px) {
+  .light-socket-btn:nth-child(even) {
+    display: none;
+  }
+}

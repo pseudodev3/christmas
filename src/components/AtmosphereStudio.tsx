@@ -1,29 +1,39 @@
-import { Volume2, VolumeX, Wind } from 'lucide-react';
+import { Music, Pause, Play, Wind } from 'lucide-react';
+import { CAROL_LIST, type CarolId } from '../utils/musicBox';
+import type { LightPattern } from './ChristmasLights';
 import type { SnowDensity, SnowWarmth, SnowWind } from './SnowCanvas';
 import './AtmosphereStudio.css';
 
 interface AtmosphereStudioProps {
+  lightPattern: LightPattern;
   density: SnowDensity;
   wind: SnowWind;
   warmth: SnowWarmth;
-  chimeEnabled: boolean;
+  musicPlaying: boolean;
+  carol: CarolId;
+  onLightPatternChange: (next: LightPattern) => void;
   onDensityChange: (next: SnowDensity) => void;
   onWindChange: (next: SnowWind) => void;
   onWarmthChange: (next: SnowWarmth) => void;
   onTriggerGust: () => void;
-  onToggleChime: () => void;
+  onToggleMusic: () => void;
+  onCarolChange: (next: CarolId) => void;
 }
 
 export function AtmosphereStudio({
+  lightPattern,
   density,
   wind,
   warmth,
-  chimeEnabled,
+  musicPlaying,
+  carol,
+  onLightPatternChange,
   onDensityChange,
   onWindChange,
   onWarmthChange,
   onTriggerGust,
-  onToggleChime,
+  onToggleMusic,
+  onCarolChange,
 }: AtmosphereStudioProps) {
   return (
     <section id="atmosphere" className="atmosphere-section" aria-labelledby="atmosphere-heading">
@@ -31,14 +41,38 @@ export function AtmosphereStudio({
         <div className="atmosphere-panel">
           <div className="atmosphere-head">
             <h2 id="atmosphere-heading" className="section-title">
-              Shape the snowfall
+              Lights, snow & holiday music box
             </h2>
             <p className="section-subtitle">
-              Adjust the winter drift, candlelit frost, or soft celesta chime.
+              Tailor the Christmas lights above, snowfall drift, and celesta carol melody.
             </p>
           </div>
 
           <div className="atmosphere-controls">
+            <div className="control-group" role="group" aria-label="Christmas lights pattern">
+              <span className="control-label">Christmas lights</span>
+              <div className="segmented-track">
+                {(
+                  [
+                    { id: 'twinkle', label: 'Twinkle' },
+                    { id: 'cascade', label: 'Cascade' },
+                    { id: 'warm', label: 'Warm' },
+                    { id: 'off', label: 'Off' },
+                  ] as { id: LightPattern; label: string }[]
+                ).map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    className="segmented-btn"
+                    aria-pressed={lightPattern === opt.id}
+                    onClick={() => onLightPatternChange(opt.id)}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
             <div className="control-group" role="group" aria-label="Snowfall density">
               <span className="control-label">Snowfall</span>
               <div className="segmented-track">
@@ -73,55 +107,77 @@ export function AtmosphereStudio({
               </div>
             </div>
 
-            <div className="control-group" role="group" aria-label="Snowflake tint">
-              <span className="control-label">Light</span>
+            <div className="control-group" role="group" aria-label="Snowflake palette">
+              <span className="control-label">Snow sparkle</span>
               <div className="segmented-track">
-                {(['frost', 'candlelit'] as SnowWarmth[]).map((option) => (
+                <button
+                  type="button"
+                  className="segmented-btn"
+                  aria-pressed={warmth === 'crimson-gold'}
+                  onClick={() => onWarmthChange('crimson-gold')}
+                >
+                  Crimson & gold
+                </button>
+                <button
+                  type="button"
+                  className="segmented-btn"
+                  aria-pressed={warmth === 'frost'}
+                  onClick={() => onWarmthChange('frost')}
+                >
+                  Pure frost
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div className="atmosphere-music-bar">
+            <div className="music-box-left">
+              <button
+                type="button"
+                className="btn-primary"
+                aria-pressed={musicPlaying}
+                onClick={onToggleMusic}
+              >
+                <span className="icon-swap" aria-hidden="true">
+                  <Pause
+                    size={15}
+                    strokeWidth={1.5}
+                    className={`icon-layer ${musicPlaying ? 'is-visible' : 'is-hidden'}`}
+                  />
+                  <Play
+                    size={15}
+                    strokeWidth={1.5}
+                    className={`icon-layer ${musicPlaying ? 'is-hidden' : 'is-visible'}`}
+                  />
+                </span>
+                <span>{musicPlaying ? 'Pause music box' : 'Play holiday carols'}</span>
+              </button>
+
+              <div className="carol-picker" role="group" aria-label="Choose Christmas carol">
+                <Music size={15} strokeWidth={1.5} className="carol-icon" aria-hidden="true" />
+                {CAROL_LIST.map((item) => (
                   <button
-                    key={option}
+                    key={item.id}
                     type="button"
-                    className="segmented-btn"
-                    aria-pressed={warmth === option}
-                    onClick={() => onWarmthChange(option)}
+                    className="btn-pill"
+                    aria-pressed={carol === item.id}
+                    onClick={() => onCarolChange(item.id)}
                   >
-                    {option === 'frost' ? 'Frost' : 'Candlelit'}
+                    {item.label}
                   </button>
                 ))}
               </div>
             </div>
 
-            <div className="control-actions">
-              <button
-                type="button"
-                className="btn-secondary"
-                onClick={onTriggerGust}
-                disabled={density === 'still'}
-              >
-                <Wind size={16} strokeWidth={1.5} aria-hidden="true" />
-                <span>Send a gust</span>
-              </button>
-
-              <button
-                type="button"
-                className="btn-pill"
-                aria-pressed={chimeEnabled}
-                onClick={onToggleChime}
-              >
-                <span className="icon-swap" aria-hidden="true">
-                  <Volume2
-                    size={16}
-                    strokeWidth={1.5}
-                    className={`icon-layer ${chimeEnabled ? 'is-visible' : 'is-hidden'}`}
-                  />
-                  <VolumeX
-                    size={16}
-                    strokeWidth={1.5}
-                    className={`icon-layer ${chimeEnabled ? 'is-hidden' : 'is-visible'}`}
-                  />
-                </span>
-                <span>{chimeEnabled ? 'Chime on' : 'Winter chime'}</span>
-              </button>
-            </div>
+            <button
+              type="button"
+              className="btn-secondary"
+              onClick={onTriggerGust}
+              disabled={density === 'still'}
+            >
+              <Wind size={16} strokeWidth={1.5} aria-hidden="true" />
+              <span>Send snow gust</span>
+            </button>
           </div>
         </div>
       </div>

@@ -1,4 +1,4 @@
-/* Maison Hiver — Base Reset, Typography, and Accessibility Floor */
+/* Maison Noël — Base Reset, Typography, and Accessibility Floor */
 
 *,
 *::before,
@@ -78,10 +78,14 @@ p {
   text-wrap: pretty;
 }
 
-/* Floor §3.5: Focus rings appear instantly on every interactive control */
+/* Floor §3.5: Focus rings appear instantly */
 :focus-visible {
   outline: 2px solid var(--color-primary);
   outline-offset: 3px;
+}
+
+.on-crimson :focus-visible {
+  outline-color: var(--color-gold-glow);
 }
 
 .sr-only {
@@ -104,7 +108,7 @@ p {
   position: fixed;
   top: var(--space-3);
   left: var(--space-3);
-  z-index: 100;
+  z-index: 120;
   padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-md);
   background-color: var(--color-primary);
@@ -119,7 +123,6 @@ p {
   transform: translateY(0);
 }
 
-/* Container invariant (§3.14 & §7) */
 .container {
   width: 100%;
   max-width: var(--container-max);
@@ -127,7 +130,7 @@ p {
   padding-inline: var(--gutter);
 }
 
-/* Shared primary & secondary buttons (§4, §11: scale 0.96 on press, 100ms) */
+/* Primary button: solid Velvet Holly Crimson */
 .btn-primary {
   display: inline-flex;
   align-items: center;
@@ -142,13 +145,16 @@ p {
   font-size: var(--text-base);
   font-weight: 500;
   line-height: 1;
+  box-shadow: var(--shadow-sm);
   transition:
     background-color var(--duration-std) var(--ease-out),
+    box-shadow var(--duration-std) var(--ease-out),
     transform var(--duration-micro) var(--ease-out);
 }
 
 .btn-primary:hover:not(:disabled) {
   background-color: var(--color-primary-hover);
+  box-shadow: var(--shadow-md);
 }
 
 .btn-primary:active:not(:disabled) {
@@ -157,7 +163,41 @@ p {
 }
 
 .btn-primary:disabled {
-  opacity: 0.48;
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Inverted snow-white button for crimson velvet stages */
+.btn-ivory {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--hit-min);
+  padding: var(--space-3) var(--space-6);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background-color: var(--color-on-primary);
+  color: var(--color-primary-deep);
+  font-size: var(--text-base);
+  font-weight: 500;
+  line-height: 1;
+  box-shadow: var(--shadow-sm);
+  transition:
+    background-color var(--duration-std) var(--ease-out),
+    transform var(--duration-micro) var(--ease-out);
+}
+
+.btn-ivory:hover:not(:disabled) {
+  background-color: var(--color-surface-raised);
+}
+
+.btn-ivory:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.btn-ivory:disabled {
+  opacity: 0.52;
   cursor: not-allowed;
 }
 
@@ -170,10 +210,10 @@ p {
   padding: var(--space-2) var(--space-4);
   border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-md);
-  background-color: transparent;
+  background-color: var(--color-surface-raised);
   color: var(--color-fg);
   font-size: var(--text-sm);
-  font-weight: 400;
+  font-weight: 500;
   line-height: 1;
   transition:
     background-color var(--duration-std) var(--ease-out),
@@ -182,8 +222,8 @@ p {
 }
 
 .btn-secondary:hover:not(:disabled) {
-  background-color: var(--color-surface-raised);
-  border-color: var(--color-fg-muted);
+  background-color: var(--color-surface);
+  border-color: var(--color-primary);
 }
 
 .btn-secondary:active:not(:disabled) {
@@ -195,6 +235,34 @@ p {
   cursor: not-allowed;
 }
 
+.btn-secondary-crimson {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--hit-min);
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--color-on-primary-border);
+  border-radius: var(--radius-md);
+  background-color: var(--color-on-primary-surface);
+  color: var(--color-on-primary);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  line-height: 1;
+  transition:
+    background-color var(--duration-std) var(--ease-out),
+    border-color var(--duration-std) var(--ease-out),
+    transform var(--duration-micro) var(--ease-out);
+}
+
+.btn-secondary-crimson:hover:not(:disabled) {
+  border-color: var(--color-on-primary);
+}
+
+.btn-secondary-crimson:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
 .btn-pill {
   display: inline-flex;
   align-items: center;
@@ -204,20 +272,21 @@ p {
   padding: var(--space-2) var(--space-4);
   border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-pill);
-  background-color: var(--color-surface);
+  background-color: var(--color-surface-raised);
   color: var(--color-fg);
   font-size: var(--text-sm);
-  font-weight: 400;
+  font-weight: 500;
   line-height: 1;
   transition:
     background-color var(--duration-std) var(--ease-out),
     border-color var(--duration-std) var(--ease-out),
+    color var(--duration-std) var(--ease-out),
     transform var(--duration-micro) var(--ease-out);
 }
 
 .btn-pill:hover:not(:disabled) {
-  background-color: var(--color-surface-raised);
   border-color: var(--color-primary);
+  background-color: var(--color-surface);
 }
 
 .btn-pill:active:not(:disabled) {
@@ -225,12 +294,40 @@ p {
 }
 
 .btn-pill[aria-pressed='true'] {
-  background-color: var(--color-primary-soft);
+  background-color: var(--color-primary);
   border-color: var(--color-primary);
-  color: var(--color-primary);
+  color: var(--color-on-primary);
 }
 
-/* Floor §3.6: Reduced motion fallback */
+/* Shared contextual icon swap (§11) */
+.icon-swap {
+  position: relative;
+  display: inline-flex;
+  width: 16px;
+  height: 16px;
+}
+
+.icon-layer {
+  position: absolute;
+  inset: 0;
+  transition:
+    opacity var(--duration-std) var(--ease-out),
+    transform var(--duration-std) var(--ease-out),
+    filter var(--duration-std) var(--ease-out);
+}
+
+.icon-layer.is-visible {
+  opacity: 1;
+  transform: scale(1);
+  filter: blur(0);
+}
+
+.icon-layer.is-hidden {
+  opacity: 0;
+  transform: scale(0.25);
+  filter: blur(4px);
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

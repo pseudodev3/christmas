@@ -1,7 +1,8 @@
 .navbar {
   position: relative;
-  z-index: 20;
-  padding-block: var(--space-6);
+  z-index: 30;
+  padding-top: var(--space-2);
+  padding-bottom: var(--space-4);
 }
 
 .navbar-inner {
@@ -19,11 +20,12 @@
   min-height: var(--hit-min);
   display: inline-flex;
   align-items: center;
+  flex-shrink: 0;
   transition: opacity var(--duration-std) var(--ease-out);
 }
 
 .navbar-brand:hover {
-  opacity: 0.86;
+  opacity: 0.8;
 }
 
 .navbar-nav {
@@ -43,27 +45,24 @@
 }
 
 .navbar-link:hover {
-  color: var(--color-fg);
+  color: var(--color-primary);
 }
 
-.navbar-snow-btn {
-  margin-left: var(--space-2);
+.navbar-controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
 }
 
-@media (max-width: 767px) {
-  .navbar {
-    padding-block: var(--space-4);
-  }
-
-  .navbar-nav {
-    gap: var(--space-3);
-  }
-
-  .navbar-link {
+@media (max-width: 960px) {
+  .navbar-link,
+  .navbar-snow-pill {
     display: none;
   }
+}
 
-  .navbar-snow-btn {
-    margin-left: 0;
+@media (max-width: 520px) {
+  .navbar-controls .btn-pill {
+    padding-inline: var(--space-3);
   }
 }

@@ -1,19 +1,19 @@
 .atmosphere-section {
   position: relative;
-  z-index: 5;
+  z-index: 15;
   padding-block: var(--space-16);
-  border-top: 1px solid var(--color-border);
 }
 
 .atmosphere-panel {
   padding: var(--space-8);
   border-radius: var(--radius-card);
   border: 1px solid var(--color-border);
-  background-color: var(--color-surface);
+  background-color: var(--color-surface-raised);
+  box-shadow: var(--shadow-md);
 }
 
 .atmosphere-head {
-  max-width: 46ch;
+  max-width: 48ch;
 }
 
 .atmosphere-controls {
@@ -32,28 +32,31 @@
 
 .control-label {
   font-size: var(--text-sm);
+  font-weight: 500;
   color: var(--color-fg-muted);
 }
 
-/* Concentric radii (§8): outer 12px = inner 8px + 4px padding */
+/* Concentric radii (§8): 12px outer = 8px inner + 4px padding */
 .segmented-track {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-1);
   padding: var(--space-1);
   border-radius: var(--radius-lg);
   border: 1px solid var(--color-border);
-  background-color: var(--color-bg);
+  background-color: var(--color-surface);
 }
 
 .segmented-btn {
   min-height: 40px;
-  padding: var(--space-2) var(--space-4);
+  padding: var(--space-2) var(--space-3);
   border: 0;
   border-radius: var(--radius-md);
   background-color: transparent;
   color: var(--color-fg-muted);
   font-size: var(--text-sm);
+  font-weight: 500;
   transition:
     background-color var(--duration-std) var(--ease-out),
     color var(--duration-std) var(--ease-out),
@@ -69,54 +72,43 @@
 }
 
 .segmented-btn[aria-pressed='true'] {
-  background-color: var(--color-surface-raised);
-  color: var(--color-primary);
+  background-color: var(--color-primary);
+  color: var(--color-on-primary);
+  box-shadow: var(--shadow-sm);
 }
 
-.control-actions {
+.atmosphere-music-bar {
+  margin-top: var(--space-8);
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--color-border);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-3);
-  margin-left: auto;
+  justify-content: space-between;
+  gap: var(--space-4);
 }
 
-/* Contextual icon cross-fade (§11: opacity 0->1, scale 0.25->1, blur 4px->0) */
-.icon-swap {
-  position: relative;
-  display: inline-flex;
-  width: 16px;
-  height: 16px;
+.music-box-left {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
 }
 
-.icon-layer {
-  position: absolute;
-  inset: 0;
-  transition:
-    opacity var(--duration-std) var(--ease-out),
-    transform var(--duration-std) var(--ease-out),
-    filter var(--duration-std) var(--ease-out);
+.carol-picker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
 }
 
-.icon-layer.is-visible {
-  opacity: 1;
-  transform: scale(1);
-  filter: blur(0);
+.carol-icon {
+  color: var(--color-primary);
+  margin-right: var(--space-1);
 }
 
-.icon-layer.is-hidden {
-  opacity: 0;
-  transform: scale(0.25);
-  filter: blur(4px);
-}
-
-@media (max-width: 900px) {
+@media (max-width: 767px) {
   .atmosphere-panel {
     padding: var(--space-6);
-  }
-
-  .control-actions {
-    margin-left: 0;
-    width: 100%;
   }
 }
