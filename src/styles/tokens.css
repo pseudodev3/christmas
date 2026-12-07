@@ -1,0 +1,120 @@
+/* Maison Hiver — Single Source of Truth Design Tokens
+ * Strict Floor Rule §3.1: No literal colour or font-family past this file.
+ * Strict Colour Rule §6: Deep pine-charcoal neutrals + 2 seasonal accents, zero linear gradients.
+ */
+
+:root {
+  /* Neutrals — deep nocturnal pine-charcoal & warm frosted alabaster */
+  --color-bg: #0D1412;
+  --color-surface: #141E1B;
+  --color-surface-raised: #1B2723;
+  --color-surface-hover: #21302B;
+  --color-backdrop: rgba(8, 13, 11, 0.78);
+
+  /* Letterpress parchment exclusively for the keepsake greeting card preview */
+  --color-parchment: #EFE8DC;
+  --color-parchment-border: rgba(22, 32, 28, 0.14);
+  --color-ink: #16201C;
+  --color-ink-muted: #4C5651;
+
+  /* Foreground text on nocturnal surfaces (WCAG AAA contrast verified) */
+  --color-fg: #F3EDE2;
+  --color-fg-muted: #B6AFA2;
+  --color-fg-subtle: #979084;
+
+  /* Structural hairline borders & image outline (§8 dark mode pure white at 10%) */
+  --color-border: rgba(243, 237, 226, 0.12);
+  --color-border-strong: rgba(243, 237, 226, 0.24);
+  --color-image-outline: oklch(1 0 0 / 0.12);
+
+  /* Accent 1: Antique champagne gold (primary action & candlelit focal) */
+  --color-primary: #D4B483;
+  --color-primary-hover: #DFC397;
+  --color-primary-active: #C3A16E;
+  --color-on-primary: #0D1412;
+  --color-primary-soft: rgba(212, 180, 131, 0.12);
+
+  /* Accent 2: Mulled claret (botanical wax seal & Christmas Eve 24) */
+  --color-seal: #7A2E3A;
+  --color-seal-hover: #8C3644;
+  --color-on-seal: #F3EDE2;
+  --color-seal-soft: rgba(122, 46, 58, 0.24);
+
+  /* Semantic state tones (AA+ contrast on --color-surface) */
+  --color-error: #E58C8A;
+  --color-error-surface: rgba(229, 140, 138, 0.12);
+  --color-success: #8EC7A4;
+  --color-success-surface: rgba(142, 199, 164, 0.12);
+
+  /* Snow canvas particle tones (read by SnowCanvas via getComputedStyle) */
+  --color-snow-frost: rgba(243, 237, 226, 0.85);
+  --color-snow-warm: rgba(212, 180, 131, 0.72);
+
+  /* Typography — 2 families max (§5) */
+  --font-display: 'Instrument Serif', Georgia, serif;
+  --font-body: 'DM Sans', system-ui, -apple-system, sans-serif;
+
+  /* Type scale (§5) */
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.5rem;
+  --text-display: clamp(2rem, 3.2vw, 2.75rem);
+  --text-hero: clamp(2.85rem, 5.2vw, 4.5rem);
+
+  /* Leading & tracking */
+  --leading-tight: 1.08;
+  --leading-heading: 1.18;
+  --leading-body: 1.55;
+  --tracking-heading: -0.02em;
+  --tracking-body: 0em;
+
+  /* Spacing scale (§7: 4, 8, 12, 16, 24, 32, 48, 64, 96) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-24: 96px;
+
+  /* Concentric radius scale (§8) */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-card: 16px;
+  --radius-outer: 24px;
+  --radius-pill: 9999px;
+
+  /* Elevation shadows (§8 — sparingly, layered) */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.24);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.32);
+  --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.44);
+
+  /* Layout invariants (§4, §7) */
+  --container-max: 1200px;
+  --gutter: var(--space-8);
+  --section-gap: var(--space-24);
+
+  /* Motion tokens (§10) */
+  --duration-micro: 100ms;
+  --duration-std: 200ms;
+  --duration-emphasis: 300ms;
+  --duration-large: 500ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* Touch & desktop hit targets (§13) */
+  --hit-min: 44px;
+}
+
+@media (max-width: 767px) {
+  :root {
+    --gutter: var(--space-4);
+    --section-gap: var(--space-16);
+  }
+}

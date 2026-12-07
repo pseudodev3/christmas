@@ -1,0 +1,141 @@
+@keyframes modalFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes modalPanelIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95) translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-4);
+  background-color: var(--color-backdrop);
+  animation: modalFadeIn var(--duration-std) var(--ease-out);
+}
+
+.modal-panel {
+  width: 100%;
+  max-width: 520px;
+  padding: var(--space-8);
+  border-radius: var(--radius-card);
+  border: 1px solid var(--color-border-strong);
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow-lg);
+  animation: modalPanelIn var(--duration-std) var(--ease-out);
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.modal-date-row {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.modal-seal-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-seal);
+  color: var(--color-on-seal);
+}
+
+.modal-date {
+  font-size: var(--text-sm);
+  color: var(--color-primary);
+}
+
+.modal-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--hit-min);
+  height: var(--hit-min);
+  margin: calc(var(--space-2) * -1);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background-color: transparent;
+  color: var(--color-fg-muted);
+  transition:
+    background-color var(--duration-std) var(--ease-out),
+    color var(--duration-std) var(--ease-out),
+    transform var(--duration-micro) var(--ease-out);
+}
+
+.modal-close:hover {
+  background-color: var(--color-surface-raised);
+  color: var(--color-fg);
+}
+
+.modal-close:active {
+  transform: scale(0.96);
+}
+
+.modal-title {
+  margin-top: var(--space-6);
+  font-size: var(--text-display);
+  color: var(--color-fg);
+}
+
+.modal-blessing {
+  margin-top: var(--space-4);
+  font-size: var(--text-lg);
+  line-height: var(--leading-body);
+  color: var(--color-fg);
+}
+
+.modal-divider {
+  height: 1px;
+  margin-block: var(--space-6);
+  background-color: var(--color-border);
+}
+
+.modal-ritual-label {
+  font-size: var(--text-sm);
+  color: var(--color-fg-subtle);
+}
+
+.modal-ritual-text {
+  margin-top: var(--space-2);
+  font-size: var(--text-base);
+  color: var(--color-fg-muted);
+}
+
+.modal-actions {
+  margin-top: var(--space-8);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+@media (max-width: 480px) {
+  .modal-panel {
+    padding: var(--space-6);
+  }
+}

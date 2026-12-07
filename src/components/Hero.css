@@ -1,0 +1,147 @@
+.hero {
+  position: relative;
+  z-index: 5;
+  padding-top: var(--space-8);
+  padding-bottom: var(--space-16);
+  min-height: calc(100svh - 92px);
+  display: flex;
+  align-items: center;
+}
+
+.hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  align-items: center;
+  gap: var(--space-12);
+}
+
+.hero-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.hero-greeting-note {
+  margin-bottom: var(--space-4);
+  font-size: var(--text-sm);
+  color: var(--color-primary);
+}
+
+.hero-title {
+  font-size: var(--text-hero);
+  line-height: var(--leading-tight);
+  color: var(--color-fg);
+  max-width: 12ch;
+}
+
+.hero-subtitle {
+  margin-top: var(--space-6);
+  font-size: var(--text-lg);
+  line-height: var(--leading-body);
+  color: var(--color-fg-muted);
+  max-width: 38ch;
+}
+
+.hero-actions {
+  margin-top: var(--space-8);
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.hero-countdown {
+  margin-top: var(--space-8);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.countdown-list {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-6);
+}
+
+.countdown-unit dd {
+  font-size: var(--text-lg);
+  font-weight: 400;
+  color: var(--color-fg);
+  letter-spacing: 0.02em;
+}
+
+.hero-countdown-arrived {
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  color: var(--color-primary);
+}
+
+.hero-countdown-caption {
+  font-size: var(--text-sm);
+  color: var(--color-fg-subtle);
+}
+
+.hero-media {
+  min-width: 0;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.hero-image-frame {
+  width: 100%;
+  max-width: 440px;
+  aspect-ratio: 3 / 4;
+  max-height: min(68svh, 580px);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-image-outline);
+  overflow: hidden;
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow-lg);
+}
+
+.hero-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 55%;
+}
+
+@media (max-width: 960px) {
+  .hero {
+    min-height: auto;
+    padding-top: var(--space-6);
+    padding-bottom: var(--space-12);
+  }
+
+  .hero-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-8);
+  }
+
+  .hero-title {
+    max-width: 15ch;
+  }
+
+  .hero-media {
+    justify-content: flex-start;
+  }
+
+  .hero-image-frame {
+    max-width: 380px;
+    max-height: 480px;
+  }
+}
+
+@media (max-width: 480px) {
+  .hero-subtitle {
+    font-size: var(--text-base);
+  }
+
+  .countdown-list {
+    gap: var(--space-4);
+  }
+
+  .countdown-unit dd {
+    font-size: var(--text-base);
+  }
+}

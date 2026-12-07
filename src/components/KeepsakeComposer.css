@@ -1,0 +1,327 @@
+.keepsake-section {
+  position: relative;
+  z-index: 5;
+  padding-block: var(--section-gap);
+  border-top: 1px solid var(--color-border);
+}
+
+.keepsake-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-12);
+}
+
+.keepsake-form-col,
+.keepsake-preview-col {
+  min-width: 0;
+}
+
+.keepsake-alert {
+  margin-top: var(--space-6);
+  padding: var(--space-4);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-error);
+  background-color: var(--color-error-surface);
+  color: var(--color-fg);
+  font-size: var(--text-sm);
+}
+
+.keepsake-form {
+  margin-top: var(--space-8);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.form-summary-error {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-error);
+  background-color: var(--color-error-surface);
+  color: var(--color-error);
+  font-size: var(--text-sm);
+}
+
+.field-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.field-label-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.field-label {
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--color-fg);
+}
+
+.field-counter {
+  font-size: var(--text-xs);
+  color: var(--color-fg-subtle);
+}
+
+.field-input,
+.field-textarea {
+  width: 100%;
+  min-height: var(--hit-min);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border-strong);
+  background-color: var(--color-surface);
+  color: var(--color-fg);
+  font-size: var(--text-base);
+  line-height: var(--leading-body);
+  transition:
+    border-color var(--duration-std) var(--ease-out),
+    background-color var(--duration-std) var(--ease-out);
+}
+
+.field-textarea {
+  resize: vertical;
+  min-height: 112px;
+}
+
+.field-input:hover,
+.field-textarea:hover {
+  border-color: var(--color-fg-muted);
+}
+
+.field-input:focus-visible,
+.field-textarea:focus-visible {
+  border-color: var(--color-primary);
+  background-color: var(--color-surface-raised);
+}
+
+.field-input-error {
+  border-color: var(--color-error);
+}
+
+.field-help {
+  font-size: var(--text-xs);
+  color: var(--color-fg-subtle);
+}
+
+.field-error {
+  font-size: var(--text-xs);
+  color: var(--color-error);
+}
+
+.seal-fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.seal-options {
+  margin-top: var(--space-3);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.seal-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--hit-min);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border-strong);
+  background-color: var(--color-surface);
+  color: var(--color-fg-muted);
+  font-size: var(--text-sm);
+  transition:
+    background-color var(--duration-std) var(--ease-out),
+    border-color var(--duration-std) var(--ease-out),
+    color var(--duration-std) var(--ease-out),
+    transform var(--duration-micro) var(--ease-out);
+}
+
+.seal-chip:hover {
+  background-color: var(--color-surface-raised);
+  color: var(--color-fg);
+}
+
+.seal-chip:active {
+  transform: scale(0.96);
+}
+
+.seal-chip-selected {
+  border-color: var(--color-primary);
+  background-color: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+.form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  padding-top: var(--space-2);
+}
+
+/* Live Letterpress Keepsake Preview — Concentric radii (§8): 16px outer = 8px inner + 8px padding */
+.letterpress-card {
+  padding: var(--space-2);
+  border-radius: var(--radius-card);
+  background-color: var(--color-parchment);
+  color: var(--color-ink);
+  box-shadow: var(--shadow-lg);
+  transition: transform var(--duration-emphasis) var(--ease-out);
+}
+
+.letterpress-card-sealed {
+  transform: translateY(-2px);
+}
+
+.letterpress-inner {
+  min-height: 440px;
+  padding: var(--space-8);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-parchment-border);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-8);
+}
+
+.letterpress-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid var(--color-parchment-border);
+}
+
+.letterpress-house {
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  color: var(--color-ink);
+}
+
+.letterpress-year {
+  font-size: var(--text-xs);
+  color: var(--color-ink-muted);
+}
+
+.letterpress-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.letterpress-salutation {
+  font-family: var(--font-display);
+  font-size: var(--text-display);
+  line-height: var(--leading-heading);
+  color: var(--color-ink);
+  overflow-wrap: break-word;
+}
+
+.letterpress-message {
+  font-size: var(--text-lg);
+  line-height: var(--leading-body);
+  color: var(--color-ink);
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}
+
+.letterpress-signature {
+  margin-top: var(--space-2);
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  color: var(--color-ink-muted);
+  overflow-wrap: break-word;
+}
+
+.letterpress-empty {
+  padding-block: var(--space-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.letterpress-empty-heading {
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  color: var(--color-ink);
+}
+
+.letterpress-empty-body {
+  font-size: var(--text-base);
+  color: var(--color-ink-muted);
+  max-width: 34ch;
+}
+
+.letterpress-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-parchment-border);
+}
+
+.letterpress-inscription {
+  font-size: var(--text-sm);
+  color: var(--color-ink-muted);
+}
+
+.wax-seal {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-seal);
+  color: var(--color-on-seal);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--shadow-sm);
+  transition: transform var(--duration-emphasis) var(--ease-out);
+}
+
+.wax-seal-pressed {
+  transform: scale(1.06);
+}
+
+@media (max-width: 900px) {
+  .keepsake-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-8);
+  }
+
+  .letterpress-inner {
+    min-height: 360px;
+    padding: var(--space-6);
+  }
+}
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+
+  .letterpress-card,
+  .letterpress-card * {
+    visibility: visible;
+  }
+
+  .letterpress-card {
+    position: fixed;
+    inset: 24px;
+    box-shadow: none;
+  }
+}

@@ -1,0 +1,122 @@
+.atmosphere-section {
+  position: relative;
+  z-index: 5;
+  padding-block: var(--space-16);
+  border-top: 1px solid var(--color-border);
+}
+
+.atmosphere-panel {
+  padding: var(--space-8);
+  border-radius: var(--radius-card);
+  border: 1px solid var(--color-border);
+  background-color: var(--color-surface);
+}
+
+.atmosphere-head {
+  max-width: 46ch;
+}
+
+.atmosphere-controls {
+  margin-top: var(--space-8);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-6);
+}
+
+.control-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.control-label {
+  font-size: var(--text-sm);
+  color: var(--color-fg-muted);
+}
+
+/* Concentric radii (§8): outer 12px = inner 8px + 4px padding */
+.segmented-track {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-border);
+  background-color: var(--color-bg);
+}
+
+.segmented-btn {
+  min-height: 40px;
+  padding: var(--space-2) var(--space-4);
+  border: 0;
+  border-radius: var(--radius-md);
+  background-color: transparent;
+  color: var(--color-fg-muted);
+  font-size: var(--text-sm);
+  transition:
+    background-color var(--duration-std) var(--ease-out),
+    color var(--duration-std) var(--ease-out),
+    transform var(--duration-micro) var(--ease-out);
+}
+
+.segmented-btn:hover {
+  color: var(--color-fg);
+}
+
+.segmented-btn:active {
+  transform: scale(0.96);
+}
+
+.segmented-btn[aria-pressed='true'] {
+  background-color: var(--color-surface-raised);
+  color: var(--color-primary);
+}
+
+.control-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin-left: auto;
+}
+
+/* Contextual icon cross-fade (§11: opacity 0->1, scale 0.25->1, blur 4px->0) */
+.icon-swap {
+  position: relative;
+  display: inline-flex;
+  width: 16px;
+  height: 16px;
+}
+
+.icon-layer {
+  position: absolute;
+  inset: 0;
+  transition:
+    opacity var(--duration-std) var(--ease-out),
+    transform var(--duration-std) var(--ease-out),
+    filter var(--duration-std) var(--ease-out);
+}
+
+.icon-layer.is-visible {
+  opacity: 1;
+  transform: scale(1);
+  filter: blur(0);
+}
+
+.icon-layer.is-hidden {
+  opacity: 0;
+  transform: scale(0.25);
+  filter: blur(4px);
+}
+
+@media (max-width: 900px) {
+  .atmosphere-panel {
+    padding: var(--space-6);
+  }
+
+  .control-actions {
+    margin-left: 0;
+    width: 100%;
+  }
+}
