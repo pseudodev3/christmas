@@ -1,5 +1,4 @@
 import { memo } from 'react';
-import './Footer.css';
 
 export const Footer = memo(function Footer() {
   return (

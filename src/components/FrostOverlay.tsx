@@ -1,6 +1,5 @@
 import { memo, useEffect, useRef } from 'react';
 import type { SnowDensity } from './SnowCanvas';
-import './FrostOverlay.css';
 
 interface FrostOverlayProps {
   density: SnowDensity;

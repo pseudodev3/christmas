@@ -1,7 +1,6 @@
 import { memo } from 'react';
 import { Music, Snowflake, Volume2, VolumeX } from 'lucide-react';
 import type { SnowDensity } from './SnowCanvas';
-import './Navbar.css';
 
 interface NavbarProps {
   snowDensity: SnowDensity;

@@ -1,6 +1,5 @@
 import { memo, useEffect, useRef, useState } from 'react';
 import { Snowflake } from 'lucide-react';
-import './SnowGlobe.css';
 
 interface SnowGlobeProps {
   onShake: () => void;

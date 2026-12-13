@@ -2,7 +2,6 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { Check, Copy, Flame, MailOpen, Printer, RotateCcw, Star, TreePine } from 'lucide-react';
 import { SEAL_OPTIONS, type SealOption } from '../data/wishes';
 import { encodeCardToHash, type HolidayCardData } from '../utils/cardCodec';
-import './KeepsakeComposer.css';
 
 interface KeepsakeComposerProps {
   draft: HolidayCardData;
@@ -124,6 +123,7 @@ export function KeepsakeComposer({
       <div className="container">
         <div className={`keepsake-grid ${isSealed ? 'keepsake-grid-sealed' : ''}`}>
           <div className="keepsake-form-col">
+            <span className="section-kicker tabular">04 — Holiday stationery</span>
             <h2 id="keepsake-heading" className="keepsake-title">
               Seal a Christmas card
             </h2>

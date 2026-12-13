@@ -131,6 +131,27 @@ p {
   padding-inline: var(--gutter);
 }
 
+/* Intentionally typeset uppercase micro-label (§4: 11-12px, +0.08em, muted, no pill) */
+.section-kicker {
+  display: block;
+  margin-bottom: var(--space-3);
+  font-family: var(--font-body);
+  font-size: var(--text-micro);
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: var(--tracking-micro);
+  text-transform: uppercase;
+  color: var(--color-fg-subtle);
+}
+
+.on-crimson .section-kicker {
+  color: var(--color-on-primary-muted);
+}
+
+.optical-play {
+  transform: translateX(1px);
+}
+
 /* Primary button: solid Velvet Holly Crimson */
 .btn-primary {
   display: inline-flex;
@@ -146,7 +167,7 @@ p {
   font-size: var(--text-base);
   font-weight: 500;
   line-height: 1;
-  box-shadow: var(--shadow-sm);
+  box-shadow: var(--shadow-sm), var(--color-on-primary-catch);
   transition:
     background-color var(--duration-std) var(--ease-out),
     box-shadow var(--duration-std) var(--ease-out),
@@ -155,12 +176,12 @@ p {
 
 .btn-primary:hover:not(:disabled) {
   background-color: var(--color-primary-hover);
-  box-shadow: var(--shadow-md);
+  box-shadow: var(--shadow-md), var(--color-on-primary-catch);
 }
 
 .btn-primary:active:not(:disabled) {
   background-color: var(--color-primary-active);
-  transform: scale(0.96);
+  transform: scale(0.97);
 }
 
 .btn-primary:disabled {
@@ -190,11 +211,12 @@ p {
 }
 
 .btn-ivory:hover:not(:disabled) {
-  background-color: var(--color-surface-raised);
+  background-color: var(--color-paper);
+  box-shadow: var(--shadow-md);
 }
 
 .btn-ivory:active:not(:disabled) {
-  transform: scale(0.96);
+  transform: scale(0.97);
 }
 
 .btn-ivory:disabled {
@@ -228,7 +250,7 @@ p {
 }
 
 .btn-secondary:active:not(:disabled) {
-  transform: scale(0.96);
+  transform: scale(0.97);
 }
 
 .btn-secondary:disabled {
@@ -261,7 +283,7 @@ p {
 }
 
 .btn-secondary-crimson:active:not(:disabled) {
-  transform: scale(0.96);
+  transform: scale(0.97);
 }
 
 .btn-pill {
@@ -291,7 +313,7 @@ p {
 }
 
 .btn-pill:active:not(:disabled) {
-  transform: scale(0.96);
+  transform: scale(0.97);
 }
 
 .btn-pill[aria-pressed='true'] {

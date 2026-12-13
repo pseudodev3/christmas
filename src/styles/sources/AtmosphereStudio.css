@@ -38,7 +38,7 @@
   color: var(--color-fg-muted);
 }
 
-/* Concentric radii (§8): 12px outer = 8px inner + 4px padding */
+/* Concentric radii (§5): 12px outer = 8px inner + 4px padding */
 .segmented-track {
   display: inline-flex;
   flex-wrap: wrap;
@@ -47,7 +47,8 @@
   padding: var(--space-1);
   border-radius: var(--radius-lg);
   border: 1px solid var(--color-border);
-  background-color: var(--color-surface);
+  background-color: var(--bg-inset);
+  box-shadow: var(--shadow-inset-well);
 }
 
 .segmented-btn {

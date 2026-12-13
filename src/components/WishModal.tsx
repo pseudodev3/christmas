@@ -1,7 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { X, TreePine, Flame, Star } from 'lucide-react';
 import type { AdventWish } from '../data/wishes';
-import './WishModal.css';
 
 interface WishModalProps {
   wish: AdventWish | null;

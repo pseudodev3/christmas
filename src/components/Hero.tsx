@@ -1,7 +1,6 @@
 import { memo, useEffect, useState } from 'react';
 import { Gift } from 'lucide-react';
 import { SnowGlobe } from './SnowGlobe';
-import './Hero.css';
 
 interface HeroProps {
   onPrimaryAction: () => void;
@@ -60,7 +59,9 @@ const ChristmasCountdown = memo(function ChristmasCountdown() {
 
   return (
     <div className="hero-countdown" aria-live="off">
-      <span className="sr-only">Countdown to Christmas Day</span>
+      {!countdown.arrived && (
+        <p className="hero-countdown-kicker">Until Christmas morning</p>
+      )}
       {countdown.arrived ? (
         <p className="hero-countdown-arrived">Merry Christmas to all</p>
       ) : (

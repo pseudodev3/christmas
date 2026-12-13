@@ -2,7 +2,6 @@ import { memo } from 'react';
 import { Music, Pause, Play, Volume2, VolumeX, Wind } from 'lucide-react';
 import { CAROL_LIST, type CarolId } from '../utils/musicBox';
 import type { SnowDensity, SnowWarmth, SnowWind } from './SnowCanvas';
-import './AtmosphereStudio.css';
 
 interface AtmosphereStudioProps {
   density: SnowDensity;
@@ -40,6 +39,7 @@ export const AtmosphereStudio = memo(function AtmosphereStudio({
       <div className="container">
         <div className="atmosphere-panel" data-snow-ledge data-snow-max="12">
           <div className="atmosphere-head">
+            <span className="section-kicker tabular">03 — Winter ambience</span>
             <h2 id="atmosphere-heading" className="section-title">
               Snowfall sound & holiday music box
             </h2>
@@ -147,7 +147,7 @@ export const AtmosphereStudio = memo(function AtmosphereStudio({
                   <Play
                     size={15}
                     strokeWidth={1.5}
-                    className={`icon-layer ${musicPlaying ? 'is-hidden' : 'is-visible'}`}
+                    className={`icon-layer optical-play ${musicPlaying ? 'is-hidden' : 'is-visible'}`}
                   />
                 </span>
                 <span>{musicPlaying ? 'Pause music box' : 'Play holiday carols'}</span>

@@ -1,6 +1,5 @@
 import { memo, useEffect, useState } from 'react';
 import { playBellNote } from '../utils/musicBox';
-import './ChristmasLights.css';
 
 type LightSequence = 'harmony' | 'wave' | 'sparkle' | 'shimmer';
 

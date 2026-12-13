@@ -2,7 +2,6 @@ import { memo, useState } from 'react';
 import { Check, Eye, Lock } from 'lucide-react';
 import { DECEMBER_WISHES, type AdventWish } from '../data/wishes';
 import { WishModal } from './WishModal';
-import './AdventLedger.css';
 
 interface AdventLedgerProps {
   currentDecemberDay: number;
@@ -37,6 +36,7 @@ export const AdventLedger = memo(function AdventLedger({
       <div className="container">
         <div className="advent-header">
           <div className="advent-heading-group">
+            <span className="section-kicker tabular">02 — Advent ledger</span>
             <h2 id="advent-heading" className="section-title">
               Twenty-four December wishes
             </h2>

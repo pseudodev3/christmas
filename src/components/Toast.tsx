@@ -1,5 +1,4 @@
 import { X } from 'lucide-react';
-import './Toast.css';
 
 interface ToastProps {
   message: string | null;

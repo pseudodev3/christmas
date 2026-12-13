@@ -1,5 +1,4 @@
 import { memo, useEffect, useRef } from 'react';
-import './SnowCanvas.css';
 
 export type SnowDensity = 'still' | 'gentle' | 'flurry';
 export type SnowWind = 'calm' | 'breeze';

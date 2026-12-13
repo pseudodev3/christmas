@@ -15,6 +15,7 @@
   padding-block: var(--section-gap);
   background-color: var(--color-primary);
   color: var(--color-on-primary);
+  border-top: 1px solid var(--color-on-primary-border);
   content-visibility: auto;
   contain-intrinsic-size: auto 720px;
 }
@@ -109,6 +110,7 @@
   color: var(--color-on-primary);
   font-size: var(--text-base);
   line-height: var(--leading-body);
+  box-shadow: var(--shadow-inset-well);
   transition: border-color var(--duration-std) var(--ease-out);
 }
 

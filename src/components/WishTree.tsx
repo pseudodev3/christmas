@@ -1,6 +1,5 @@
 import { memo, useEffect, useRef, useState, type FormEvent } from 'react';
 import { Plus } from 'lucide-react';
-import './WishTree.css';
 
 export type BaubleFinish = 'crimson' | 'ivory' | 'gold';
 
@@ -414,9 +413,12 @@ export const WishTree = memo(function WishTree({
         </div>
 
         <div className="tree-panel">
-          <h2 id="wish-tree-heading" className="tree-heading">
-            The Christmas wish tree
-          </h2>
+          <div>
+            <span className="section-kicker tabular">01 — Wish tree</span>
+            <h2 id="wish-tree-heading" className="tree-heading">
+              The Christmas wish tree
+            </h2>
+          </div>
           <p className="tree-lead">
             Hang a gleaming glass bauble with your holiday wish on our snow-dusted evergreens.
           </p>

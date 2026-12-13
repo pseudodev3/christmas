@@ -20,11 +20,28 @@
 }
 
 .snow-globe-stage {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
   width: 100%;
   max-width: 396px;
+}
+
+/* Intentional subtle studio ambient halo behind hero centerpiece (§3.4 <=10% opacity) */
+.snow-globe-stage::before {
+  content: '';
+  position: absolute;
+  top: 12%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 320px;
+  height: 320px;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-studio-glow);
+  filter: blur(56px);
+  pointer-events: none;
+  z-index: 0;
 }
 
 .snow-globe-shaking {
@@ -105,6 +122,8 @@
 }
 
 .snow-globe-cta {
+  position: relative;
+  z-index: 2;
   margin-top: var(--space-4);
 }
 
